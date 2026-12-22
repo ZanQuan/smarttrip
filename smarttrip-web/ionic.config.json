@@ -1,0 +1,7 @@
+{
+  "name": "smarttrip-web",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
