@@ -28,3 +28,21 @@ export interface Trip extends TripInput {
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
+export interface TripItem {
+  itemId: string;
+  placeId: string | null;
+  placeNameSnapshot: string;
+  category: string;
+  lat: number;
+  lng: number;
+  session: 'MORNING' | 'NOON' | 'AFTERNOON' | 'EVENING';
+  orderIndex: number;
+  startTime: string;
+  durationMinutes: number;
+  estimatedCost: number;
+  priority: 'HIGH' | 'MEDIUM' | 'LOW';
+  notes: string;
+  travelMinutes: number;
+  distanceKm: number;
+  conflicts: { code: string; severity: string; message: string }[];
+}
