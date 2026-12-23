@@ -1,2 +1,20 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  --ion-font-family: 'Be Vietnam Pro', sans-serif;
+
+  --ion-color-primary: #0b6e78;
+  --ion-color-primary-rgb: 11, 110, 120;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a6169;
+  --ion-color-primary-tint: #247d86;
+
+  --ion-color-secondary: #c94a1b;
+  --ion-color-secondary-rgb: 201, 74, 27;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #b14118;
+  --ion-color-secondary-tint: #ce5c32;
+
+  --ion-background-color: #f7f5f0;
+  --ion-background-color-rgb: 247, 245, 240;
+}

@@ -1,21 +1,28 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>SmartTrip</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-searchbar placeholder="Tìm điểm đến..." (ionInput)="onSearch($event)"></ion-searchbar>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
-  </div>
+  <ion-button expand="block" color="secondary" routerLink="/planner">
+    Tạo lộ trình mới
+  </ion-button>
+
+  <h2>Điểm đến nổi bật</h2>
+
+  @for (p of filtered; track p.id) {
+    <ion-card>
+      <img [src]="p.imageUrl" [alt]="p.name" />
+      <ion-card-header>
+        <ion-card-title>{{ p.name }}</ion-card-title>
+        <ion-card-subtitle>{{ p.city }} · ★ {{ p.rating }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>{{ p.description }}</ion-card-content>
+    </ion-card>
+  } @empty {
+    <p>Không tìm thấy địa điểm phù hợp.</p>
+  }
 </ion-content>
