@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.role == 'MEMBER';
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role;
+    }
+    match /places/{placeId} {
+      allow read: if resource.data.status == 'ACTIVE';
+    }
+    match /trips/{tripId} {
+  allow read, delete: if request.auth != null
+    && resource.data.ownerId == request.auth.uid;
+  allow create: if request.auth != null
+    && request.resource.data.ownerId == request.auth.uid
+    && request.resource.data.budget >= 0
+    && request.resource.data.travelers >= 1;
+  allow update: if request.auth != null
+    && resource.data.ownerId == request.auth.uid
+    && request.resource.data.ownerId == resource.data.ownerId
+    && request.resource.data.budget >= 0
+    && request.resource.data.travelers >= 1;
+
+  match /days/{dayId} {
+    allow read, delete: if request.auth != null
+      && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
+    allow create, update: if request.auth != null
+      && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
+  }
+}
+  }
+}
