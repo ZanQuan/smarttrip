@@ -2,14 +2,17 @@ import { Injectable, inject } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import {
   Firestore, collection, doc, getDoc, getDocs, query, where,
-  updateDoc, writeBatch, serverTimestamp,
+  updateDoc, writeBatch, serverTimestamp, increment,
 } from '@angular/fire/firestore';
 import { Trip, TripInput, TripStatus } from '../models/trip.model';
+import { PlaceService } from './place.service';
+import { planTrip } from '../utils/planner';
 
 @Injectable({ providedIn: 'root' })
 export class TripService {
   private db = inject(Firestore);
   private auth = inject(Auth);
+  private places = inject(PlaceService);
 
   private get user() {
     const u = this.auth.currentUser;
@@ -55,6 +58,24 @@ export class TripService {
     }
     await batch.commit();
     return ref.id;
+  }
+
+  async generate(tripId: string) {
+    const trip = await this.get(tripId);
+    if (!trip) throw new Error('Không tìm thấy chuyến đi');
+    const places = await this.places.search(trip.city);
+    if (!places.length) throw new Error('Chưa có dữ liệu địa điểm cho thành phố này');
+
+    const plan = planTrip(places, trip.totalDays, trip.travelers, trip.budget, trip.preferences);
+    const total = plan.flat().reduce((s, i) => s + i.estimatedCost, 0);
+
+    const ref = doc(this.db, 'trips', tripId);
+    const batch = writeBatch(this.db);
+    plan.forEach((items, i) => batch.update(doc(ref, 'days', `day_${i + 1}`),
+      { items, version: increment(1), updatedAt: serverTimestamp() }));
+    batch.update(ref, { totalEstimatedCost: total, updatedAt: serverTimestamp() });
+    await batch.commit();
+    return { plan, total, overBudget: total > trip.budget };
   }
 
   async listMine(): Promise<Trip[]> {
