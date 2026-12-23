@@ -5,7 +5,7 @@ import {
   IonButton, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
 } from '@ionic/angular';
 
-import type { Place } from '../models/place.model';
+import type { PlaceCard } from '../services/mock-data';
 import { MOCK_PLACES } from '../services/mock-data';
 
 @Component({
@@ -18,14 +18,14 @@ import { MOCK_PLACES } from '../services/mock-data';
   ],
 })
 export class HomePage {
-  featured: Place[] = MOCK_PLACES;
+  featured: PlaceCard[] = MOCK_PLACES;
   query = '';
 
   onSearch(ev: Event): void {
     this.query = (ev as CustomEvent).detail.value ?? '';
   }
 
-  get filtered(): Place[] {
+  get filtered(): PlaceCard[] {
     const q = this.query.trim().toLowerCase();
     return q ? this.featured.filter(p => p.name.toLowerCase().includes(q)) : this.featured;
   }

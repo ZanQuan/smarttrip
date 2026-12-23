@@ -1,34 +1,39 @@
 import type { Place } from '../models/place.model';
 
-export const MOCK_PLACES: Place[] = [
+export type PlaceCard = Pick<
+  Place,
+  'placeId' | 'name' | 'city' | 'category' | 'address' | 'images' | 'avgPriceVnd' | 'ratingAvg'
+>;
+
+export const MOCK_PLACES: PlaceCard[] = [
   {
-    id: 'p1',
+    placeId: 'p1',
     name: 'Hồ Xuân Hương',
     city: 'Đà Lạt',
-    category: 'nature',
-    description: 'Hồ trung tâm thành phố, đi dạo buổi sáng rất đẹp.',
-    imageUrl: 'https://picsum.photos/seed/xuanhuong/400/240',
-    rating: 4.6,
-    priceFrom: 0,
+    category: 'ATTRACTION',
+    address: 'Phường 1, Đà Lạt',
+    images: ['https://picsum.photos/seed/xuanhuong/400/240'],
+    avgPriceVnd: 0,
+    ratingAvg: 4.6,
   },
   {
-    id: 'p2',
+    placeId: 'p2',
     name: 'Chợ đêm Đà Lạt',
     city: 'Đà Lạt',
-    category: 'food',
-    description: 'Ăn vặt, đồ lưu niệm, nhiều món địa phương.',
-    imageUrl: 'https://picsum.photos/seed/chodem/400/240',
-    rating: 4.4,
-    priceFrom: 30000,
+    category: 'RESTAURANT',
+    address: 'Nguyễn Thị Minh Khai, Đà Lạt',
+    images: ['https://picsum.photos/seed/chodem/400/240'],
+    avgPriceVnd: 30000,
+    ratingAvg: 4.4,
   },
   {
-    id: 'p3',
+    placeId: 'p3',
     name: 'Thung lũng Tình Yêu',
     city: 'Đà Lạt',
-    category: 'nature',
-    description: 'Khu cảnh quan có hoa, đồi thông và hồ nước.',
-    imageUrl: 'https://picsum.photos/seed/tinhyeu/400/240',
-    rating: 4.2,
-    priceFrom: 100000,
+    category: 'ATTRACTION',
+    address: 'Phù Đổng Thiên Vương, Đà Lạt',
+    images: ['https://picsum.photos/seed/tinhyeu/400/240'],
+    avgPriceVnd: 100000,
+    ratingAvg: 4.2,
   },
 ];
