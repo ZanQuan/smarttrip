@@ -1,6 +1,15 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="primary">
     <ion-title>SmartTrip</ion-title>
+    <ion-buttons slot="end">
+      @if (user$ | async) {
+        <ion-button routerLink="/trips">Chuyến đi</ion-button>
+        <ion-button routerLink="/profile">Tài khoản</ion-button>
+        <ion-button (click)="logout()">Đăng xuất</ion-button>
+      } @else {
+        <ion-button routerLink="/login">Đăng nhập</ion-button>
+      }
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -11,8 +20,8 @@
     Tạo lộ trình mới
   </ion-button>
   <ion-button expand="block" fill="outline" color="primary" routerLink="/places">
-  Khám phá địa điểm
-</ion-button>
+    Khám phá địa điểm
+  </ion-button>
 
   <h2>Điểm đến nổi bật</h2>
 
@@ -25,7 +34,7 @@
     <ion-button (click)="load()">Thử lại</ion-button>
   } @else {
     @for (p of filtered(); track p.placeId) {
-      <ion-card>
+      <ion-card button [routerLink]="['/places', p.placeId]">
         <img [src]="imageOf(p)" [alt]="p.name" />
         <ion-card-header>
           <ion-card-title>{{ p.name }}</ion-card-title>

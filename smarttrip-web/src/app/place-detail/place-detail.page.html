@@ -1,0 +1,87 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Chi tiết địa điểm</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/places">Quay lại</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  @if (loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else if (error()) {
+    <div class="ion-padding">
+      <p>{{ error() }}</p>
+      <ion-button (click)="load()">Thử lại</ion-button>
+    </div>
+  } @else if (place(); as p) {
+    <img class="cover" [src]="imageOf(p)" [alt]="p.name" />
+
+    <div class="ion-padding">
+      <h1>{{ p.name }}</h1>
+      <p class="meta">
+        {{ categoryText(p) }} · {{ p.city }} ·
+        @if (p.ratingCount > 0) {
+          ★ {{ p.ratingAvg }} ({{ p.ratingCount }} đánh giá)
+        } @else {
+          Chưa có đánh giá
+        }
+      </p>
+
+      <ion-list lines="full">
+        <ion-item>
+          <ion-label>
+            <h3>Địa chỉ</h3>
+            <p>{{ p.address }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Chi phí trung bình</h3>
+            <p>{{ priceText(p) }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Thời gian tham quan gợi ý</h3>
+            <p>{{ durationText(p) }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Không gian</h3>
+            <p>{{ p.isIndoor ? 'Trong nhà' : 'Ngoài trời' }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>
+            <h3>Giờ mở cửa</h3>
+            @if (hours(p).length) {
+              @for (h of hours(p); track h.day) {
+                <p>{{ h.day }}: {{ h.text }}</p>
+              }
+            } @else {
+              <p>Chưa có thông tin</p>
+            }
+          </ion-label>
+        </ion-item>
+      </ion-list>
+
+      @if (p.tags?.length) {
+        <div class="tags">
+          @for (t of p.tags; track t) {
+            <ion-chip><ion-label>{{ t }}</ion-label></ion-chip>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="ion-padding ion-text-center">
+      <p>Không tìm thấy địa điểm này.</p>
+      <ion-button routerLink="/places">Về danh sách</ion-button>
+    </div>
+  }
+</ion-content>

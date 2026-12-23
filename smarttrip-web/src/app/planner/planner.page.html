@@ -1,0 +1,91 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Tạo lộ trình</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/home">Trang chủ</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="planner-form">
+    <p class="dest">Điểm đến: <strong>Đà Lạt</strong></p>
+
+    <ion-input
+      label="Tên chuyến đi"
+      labelPlacement="floating"
+      fill="outline"
+      formControlName="title"
+    ></ion-input>
+    @if (submitted() && form.controls.title.invalid) {
+      <ion-text color="danger"><small>Vui lòng nhập tên chuyến đi.</small></ion-text>
+    }
+
+    <ion-input
+      label="Ngày bắt đầu"
+      labelPlacement="stacked"
+      fill="outline"
+      type="date"
+      formControlName="startDate"
+    ></ion-input>
+    @if (submitted() && form.controls.startDate.invalid) {
+      <ion-text color="danger"><small>Vui lòng chọn ngày bắt đầu.</small></ion-text>
+    }
+
+    <ion-input
+      label="Ngày kết thúc"
+      labelPlacement="stacked"
+      fill="outline"
+      type="date"
+      formControlName="endDate"
+    ></ion-input>
+    @if (submitted() && form.controls.endDate.invalid) {
+      <ion-text color="danger"><small>Vui lòng chọn ngày kết thúc.</small></ion-text>
+    }
+
+    <ion-input
+      label="Số người"
+      labelPlacement="stacked"
+      fill="outline"
+      type="number"
+      min="1"
+      formControlName="travelers"
+    ></ion-input>
+    @if (submitted() && form.controls.travelers.invalid) {
+      <ion-text color="danger"><small>Số người tối thiểu là 1.</small></ion-text>
+    }
+
+    <ion-input
+      label="Ngân sách cả chuyến (VND)"
+      labelPlacement="stacked"
+      fill="outline"
+      type="number"
+      min="0"
+      formControlName="budget"
+    ></ion-input>
+    @if (submitted() && form.controls.budget.invalid) {
+      <ion-text color="danger"><small>Ngân sách không hợp lệ.</small></ion-text>
+    }
+
+    <h3>Sở thích</h3>
+    <div class="chips">
+      @for (o of options; track o.value) {
+        <ion-chip color="primary" [outline]="!isOn(o.value)" (click)="toggle(o.value)">
+          <ion-label>{{ o.label }}</ion-label>
+        </ion-chip>
+      }
+    </div>
+
+    @if (error()) {
+      <ion-text color="danger"><p>{{ error() }}</p></ion-text>
+    }
+
+    <ion-button expand="block" type="submit" [disabled]="loading()">
+      @if (loading()) {
+        <ion-spinner name="dots"></ion-spinner>
+      } @else {
+        Tạo lộ trình
+      }
+    </ion-button>
+  </form>
+</ion-content>

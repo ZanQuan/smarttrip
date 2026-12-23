@@ -1,0 +1,58 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Chuyến đi của tôi</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/home">Trang chủ</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-button expand="block" routerLink="/planner">Tạo lộ trình mới</ion-button>
+
+  @if (loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else if (error()) {
+    <p>{{ error() }}</p>
+    <ion-button (click)="load()">Thử lại</ion-button>
+  } @else {
+    @for (t of list(); track t.tripId) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ t.title }}</ion-card-title>
+          <ion-card-subtitle>
+            {{ t.city }} · {{ t.startDate | date: 'dd/MM/yyyy' }} - {{ t.endDate | date: 'dd/MM/yyyy' }}
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div>{{ t.totalDays }} ngày · {{ t.travelers }} người · {{ statusText(t) }}</div>
+          <div>Chi phí dự kiến: {{ money(t.totalEstimatedCost) }} / {{ money(t.budget) }}</div>
+
+          <div class="actions">
+            <ion-button size="small" [routerLink]="['/trips', t.tripId]">Xem</ion-button>
+
+            @if (confirmingId() === t.tripId) {
+              <ion-button
+                size="small"
+                color="danger"
+                [disabled]="deletingId() === t.tripId"
+                (click)="confirmDelete(t.tripId)"
+              >
+                Xác nhận xóa
+              </ion-button>
+              <ion-button size="small" fill="outline" (click)="cancelDelete()">Hủy</ion-button>
+            } @else {
+              <ion-button size="small" fill="outline" color="danger" (click)="askDelete(t.tripId)">
+                Xóa
+              </ion-button>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+    } @empty {
+      <p class="ion-text-center">Bạn chưa có chuyến đi nào. Hãy tạo lộ trình đầu tiên.</p>
+    }
+  }
+</ion-content>

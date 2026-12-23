@@ -1,11 +1,13 @@
+import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
-  IonButton, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
+  IonButton, IonButtons, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
 } from '@ionic/angular';
 
 import type { Place } from '../models/place.model';
+import { AuthService } from '../services/auth.service';
 import { PlaceService } from '../services/place.service';
 
 const FALLBACK_IMAGE = 'https://picsum.photos/seed/smarttrip/400/240';
@@ -19,12 +21,16 @@ const normalize = (s: string): string =>
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
-    IonButton, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
+    AsyncPipe, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
+    IonButton, IonButtons, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
   ],
 })
 export class HomePage {
   private placeService = inject(PlaceService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  user$ = this.auth.user$;
 
   places = signal<Place[]>([]);
   query = signal('');
@@ -58,5 +64,10 @@ export class HomePage {
 
   imageOf(p: Place): string {
     return p.images?.[0] ?? FALLBACK_IMAGE;
+  }
+
+  async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/login');
   }
 }
