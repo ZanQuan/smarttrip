@@ -6,13 +6,16 @@ import {
 } from '@angular/fire/firestore';
 import { Trip, TripInput, TripStatus } from '../models/trip.model';
 import { PlaceService } from './place.service';
+import { WeatherService } from './weather.service';
 import { planTrip } from '../utils/planner';
+import { checkDay } from '../utils/conflict';
 
 @Injectable({ providedIn: 'root' })
 export class TripService {
   private db = inject(Firestore);
   private auth = inject(Auth);
   private places = inject(PlaceService);
+  private weather = inject(WeatherService);
 
   private get user() {
     const u = this.auth.currentUser;
@@ -66,16 +69,31 @@ export class TripService {
     const places = await this.places.search(trip.city);
     if (!places.length) throw new Error('Chưa có dữ liệu địa điểm cho thành phố này');
 
-    const plan = planTrip(places, trip.totalDays, trip.travelers, trip.budget, trip.preferences);
+    const dates = Array.from({ length: trip.totalDays }, (_, i) =>
+      new Date(Date.parse(trip.startDate) + i * 86400000).toISOString().slice(0, 10));
+    const { latitude, longitude } = places[0].location;
+    const forecast = await this.weather.forecast(latitude, longitude);
+    const weather = dates.map((d) => forecast[d] ?? null);
+
+    const plan = planTrip(places, trip.totalDays, trip.travelers, trip.budget,
+      trip.preferences, weather.map((w) => (w?.rainProb ?? 0) >= 0.6));
+
+    const byId = new Map(places.map((p) => [p.placeId, p]));
+    plan.forEach((items, i) => checkDay(items, dates[i], byId));
+
     const total = plan.flat().reduce((s, i) => s + i.estimatedCost, 0);
 
     const ref = doc(this.db, 'trips', tripId);
     const batch = writeBatch(this.db);
-    plan.forEach((items, i) => batch.update(doc(ref, 'days', `day_${i + 1}`),
-      { items, version: increment(1), updatedAt: serverTimestamp() }));
+    plan.forEach((items, i) => batch.update(doc(ref, 'days', `day_${i + 1}`), {
+      items,
+      weatherSummary: weather[i],
+      version: increment(1),
+      updatedAt: serverTimestamp(),
+    }));
     batch.update(ref, { totalEstimatedCost: total, updatedAt: serverTimestamp() });
     await batch.commit();
-    return { plan, total, overBudget: total > trip.budget };
+    return { plan, weather, total, overBudget: total > trip.budget };
   }
 
   async listMine(): Promise<Trip[]> {
