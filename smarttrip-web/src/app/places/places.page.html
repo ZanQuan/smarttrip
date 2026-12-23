@@ -1,0 +1,64 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Khám phá</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/home">Trang chủ</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-searchbar placeholder="Tìm địa điểm..." (ionInput)="onSearch($event)"></ion-searchbar>
+
+  <div class="chips">
+    @for (c of chips; track c.label) {
+      <ion-chip
+        color="primary"
+        [outline]="category() !== c.value"
+        (click)="selectCategory(c.value)"
+      >
+        <ion-label>{{ c.label }}</ion-label>
+      </ion-chip>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else if (error()) {
+    <p>{{ error() }}</p>
+    <ion-button (click)="load()">Thử lại</ion-button>
+  } @else {
+    <ion-grid>
+      <ion-row>
+        @for (p of filtered(); track p.placeId) {
+          <ion-col size="12" sizeMd="6" sizeLg="4">
+            <ion-card>
+              <img [src]="imageOf(p)" [alt]="p.name" />
+              <ion-card-header>
+                <ion-card-title>{{ p.name }}</ion-card-title>
+                <ion-card-subtitle>
+                  {{ p.city }} ·
+                  @if (p.ratingCount > 0) {
+                    ★ {{ p.ratingAvg }}
+                  } @else {
+                    Chưa có đánh giá
+                  }
+                </ion-card-subtitle>
+              </ion-card-header>
+              <ion-card-content>
+                <div>{{ p.address }}</div>
+                <div>{{ priceText(p) }}</div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        } @empty {
+          <ion-col size="12">
+            <p>Không tìm thấy địa điểm phù hợp.</p>
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+  }
+</ion-content>

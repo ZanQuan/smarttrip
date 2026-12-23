@@ -10,19 +10,38 @@
   <ion-button expand="block" color="secondary" routerLink="/planner">
     Tạo lộ trình mới
   </ion-button>
+  <ion-button expand="block" fill="outline" color="primary" routerLink="/places">
+  Khám phá địa điểm
+</ion-button>
 
   <h2>Điểm đến nổi bật</h2>
 
-  @for (p of filtered; track p.placeId) {
-    <ion-card>
-      <img [src]="p.images[0]" [alt]="p.name" />
-      <ion-card-header>
-        <ion-card-title>{{ p.name }}</ion-card-title>
-        <ion-card-subtitle>{{ p.city }} · ★ {{ p.ratingAvg }}</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>{{ p.address }}</ion-card-content>
-    </ion-card>
-  } @empty {
-    <p>Không tìm thấy địa điểm phù hợp.</p>
+  @if (loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else if (error()) {
+    <p>{{ error() }}</p>
+    <ion-button (click)="load()">Thử lại</ion-button>
+  } @else {
+    @for (p of filtered(); track p.placeId) {
+      <ion-card>
+        <img [src]="imageOf(p)" [alt]="p.name" />
+        <ion-card-header>
+          <ion-card-title>{{ p.name }}</ion-card-title>
+          <ion-card-subtitle>
+            {{ p.city }} ·
+            @if (p.ratingCount > 0) {
+              ★ {{ p.ratingAvg }}
+            } @else {
+              Chưa có đánh giá
+            }
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>{{ p.address }}</ion-card-content>
+      </ion-card>
+    } @empty {
+      <p>Không tìm thấy địa điểm phù hợp.</p>
+    }
   }
 </ion-content>
