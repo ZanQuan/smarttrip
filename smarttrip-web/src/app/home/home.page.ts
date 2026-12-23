@@ -1,32 +1,62 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar,
+  IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
   IonButton, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
 } from '@ionic/angular';
 
-import type { PlaceCard } from '../services/mock-data';
-import { MOCK_PLACES } from '../services/mock-data';
+import type { Place } from '../models/place.model';
+import { PlaceService } from '../services/place.service';
+
+const FALLBACK_IMAGE = 'https://picsum.photos/seed/smarttrip/400/240';
+
+const normalize = (s: string): string =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase().trim();
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   imports: [
-    RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar,
+    RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
     IonButton, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
   ],
 })
 export class HomePage {
-  featured: PlaceCard[] = MOCK_PLACES;
-  query = '';
+  private placeService = inject(PlaceService);
 
-  onSearch(ev: Event): void {
-    this.query = (ev as CustomEvent).detail.value ?? '';
+  places = signal<Place[]>([]);
+  query = signal('');
+  loading = signal(true);
+  error = signal('');
+
+  filtered = computed<Place[]>(() => {
+    const q = normalize(this.query());
+    return q ? this.places().filter((p) => p.nameNormalized.includes(q)) : this.places();
+  });
+
+  constructor() {
+    void this.load();
   }
 
-  get filtered(): PlaceCard[] {
-    const q = this.query.trim().toLowerCase();
-    return q ? this.featured.filter(p => p.name.toLowerCase().includes(q)) : this.featured;
+  async load(): Promise<void> {
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      this.places.set(await this.placeService.search('Đà Lạt'));
+    } catch {
+      this.error.set('Không tải được danh sách địa điểm.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  onSearch(ev: Event): void {
+    this.query.set((ev as CustomEvent).detail.value ?? '');
+  }
+
+  imageOf(p: Place): string {
+    return p.images?.[0] ?? FALLBACK_IMAGE;
   }
 }
