@@ -3,8 +3,10 @@ import {
   Auth, User, authState, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, updateProfile,
   sendEmailVerification, sendPasswordResetEmail,
-  setPersistence, browserLocalPersistence, browserSessionPersistence,
 } from '@angular/fire/auth';
+import {
+  setPersistence, browserLocalPersistence, browserSessionPersistence,
+} from 'firebase/auth';
 import { Firestore, doc, getDoc, setDoc, serverTimestamp } from '@angular/fire/firestore';
 
 @Injectable({ providedIn: 'root' })
