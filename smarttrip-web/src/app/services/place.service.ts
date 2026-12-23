@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
+import { Firestore, collection, getDocs, limit, query, where } from '@angular/fire/firestore';
 import { Place, PlaceCategory } from '../models/place.model';
 
 export interface PlaceFilter {
@@ -38,5 +38,16 @@ export class PlaceService {
       (f.maxPriceVnd === undefined || p.avgPriceVnd <= f.maxPriceVnd) &&
       (!f.near || distanceKm(f.near.lat, f.near.lng,
         p.location.latitude, p.location.longitude) <= f.near.maxKm));
+  }
+
+  // Lấy 1 địa điểm theo placeId, không có thì trả về null
+  async getById(placeId: string): Promise<Place | null> {
+    const snap = await getDocs(query(
+      collection(this.db, 'places'),
+      where('placeId', '==', placeId),
+      where('status', '==', 'ACTIVE'),
+      limit(1),
+    ));
+    return snap.empty ? null : (snap.docs[0].data() as Place);
   }
 }

@@ -34,7 +34,7 @@
       <ion-row>
         @for (p of filtered(); track p.placeId) {
           <ion-col size="12" sizeMd="6" sizeLg="4">
-            <ion-card>
+            <ion-card button [routerLink]="['/places', p.placeId]">
               <img [src]="imageOf(p)" [alt]="p.name" />
               <ion-card-header>
                 <ion-card-title>{{ p.name }}</ion-card-title>
