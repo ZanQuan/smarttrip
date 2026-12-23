@@ -10,12 +10,31 @@ function km(a: Place, b: Place) {
   return 12742 * Math.asin(Math.sqrt(h)) * 1.3;
 }
 
+// ngày mưa: đổi điểm ngoài trời lấy điểm trong nhà của ngày khô
+function preferIndoor(chunks: Place[][], rainy: boolean[]) {
+  chunks.forEach((chunk, d) => {
+    if (!rainy[d]) return;
+    chunk.forEach((p, i) => {
+      if (p.isIndoor) return;
+      for (let e = 0; e < chunks.length; e++) {
+        if (rainy[e]) continue;
+        const j = chunks[e].findIndex((q) => q.isIndoor);
+        if (j >= 0) {
+          [chunk[i], chunks[e][j]] = [chunks[e][j], p];
+          return;
+        }
+      }
+    });
+  });
+}
+
 export function planTrip(places: Place[], days: number, travelers: number,
-  budget: number, preferences: string[]): TripItem[][] {
+  budget: number, preferences: string[], rainy: boolean[] = []): TripItem[][] {
   const cap = budget / (travelers * days);
   const score = (p: Place) =>
     3 * p.tags.filter((t) => preferences.includes(t)).length +
-    2 * (p.ratingAvg / 5) + (cap > 0 && p.avgPriceVnd <= cap ? 1 : 0);
+    2 * (p.ratingAvg / 5) + (cap > 0 && p.avgPriceVnd <= cap ? 1 : 0) +
+    (rainy.some(Boolean) && p.isIndoor ? 2.5 : 0);
   const ranked = [...places].sort((a, b) => score(b) - score(a));
 
   const top = ranked.filter((p) => p.category === 'ATTRACTION').slice(0, 3 * days);
@@ -28,9 +47,14 @@ export function planTrip(places: Place[], days: number, travelers: number,
   top.sort((a, b) => angle(a) - angle(b));
 
   let start = 0;
-  return Array.from({ length: days }, (_, d) => {
+  const chunks = Array.from({ length: days }, (_, d) => {
     const size = Math.floor(top.length / days) + (d < top.length % days ? 1 : 0);
-    const rest = top.slice(start, (start += size));
+    return top.slice(start, (start += size));
+  });
+  preferIndoor(chunks, rainy);
+
+  return chunks.map((chunk) => {
+    const rest = [...chunk];
 
     // đi điểm gần nhất tiếp theo
     const route = rest.splice(0, 1);
