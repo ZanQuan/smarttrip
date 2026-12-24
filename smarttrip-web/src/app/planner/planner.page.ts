@@ -1,53 +1,131 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton,
-  IonInput, IonChip, IonLabel, IonSpinner, IonText,
-} from '@ionic/angular';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { TripService } from '../services/trip.service';
+import { WeatherService, type WeatherSummary } from '../services/weather.service';
+import { IconComponent } from '../shared/icon.component';
+import { NavComponent } from '../shared/nav.component';
 
-interface PreferenceOption {
+interface Option {
   value: string;
   label: string;
 }
+
+const iso = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const inDays = (n: number): Date => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d;
+};
 
 @Component({
   selector: 'app-planner',
   templateUrl: 'planner.page.html',
   styleUrls: ['planner.page.scss'],
-  imports: [
-    ReactiveFormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons,
-    IonButton, IonInput, IonChip, IonLabel, IonSpinner, IonText,
-  ],
+  host: { class: 'ion-page' },
+  imports: [NavComponent, IconComponent],
 })
 export class PlannerPage {
-  private fb = inject(FormBuilder);
   private trips = inject(TripService);
+  private weather = inject(WeatherService);
   private router = inject(Router);
 
-  // Các nhãn này khớp với tags trong dữ liệu địa điểm
-  readonly options: PreferenceOption[] = [
+  // Các giá trị này khớp với tags trong dữ liệu địa điểm
+  readonly options: Option[] = [
+    { value: 'FOOD', label: 'Ẩm thực' },
     { value: 'NATURE', label: 'Thiên nhiên' },
     { value: 'CULTURE', label: 'Văn hóa' },
-    { value: 'FOOD', label: 'Ẩm thực' },
     { value: 'CHECKIN', label: 'Check-in' },
     { value: 'RELAX', label: 'Nghỉ dưỡng' },
+    { value: 'ADVENTURE', label: 'Phượt' },
   ];
 
-  selected = signal<string[]>([]);
-  loading = signal(false);
-  submitted = signal(false);
-  error = signal('');
+  readonly paces = ['Thư thả', 'Vừa phải', 'Dày đặc'];
 
-  form = this.fb.nonNullable.group({
-    title: ['', [Validators.required]],
-    startDate: ['', [Validators.required]],
-    endDate: ['', [Validators.required]],
-    travelers: [2, [Validators.required, Validators.min(1)]],
-    budget: [3000000, [Validators.required, Validators.min(0)]],
+  startDate = signal(iso(inDays(1)));
+  endDate = signal(iso(inDays(3)));
+  travelers = signal(2);
+  budget = signal(3000000);
+  selected = signal<string[]>([]);
+  pace = signal('Vừa phải');
+  preferIndoorWhenRain = signal(true);
+
+  loading = signal(false);
+  error = signal('');
+  forecast = signal<Record<string, WeatherSummary>>({});
+
+  days = computed(() => {
+    const s = Date.parse(this.startDate());
+    const e = Date.parse(this.endDate());
+    if (Number.isNaN(s) || Number.isNaN(e) || e < s) return 0;
+    return Math.round((e - s) / 86400000) + 1;
   });
+
+  errors = computed(() => {
+    const out: { dates?: string; budget?: string } = {};
+    if (!this.startDate() || !this.endDate()) {
+      out.dates = 'Vui lòng chọn ngày đi và ngày về.';
+    } else if (Date.parse(this.endDate()) < Date.parse(this.startDate())) {
+      out.dates = 'Ngày về phải sau hoặc cùng ngày đi.';
+    } else if (this.days() > 14) {
+      out.dates = 'Chuyến đi tối đa 14 ngày.';
+    }
+    if (this.budget() < 0) out.budget = 'Ngân sách không được là số âm.';
+    return out;
+  });
+
+  valid = computed(() => !this.errors().dates && !this.errors().budget);
+
+  budgetText = computed(() => this.budget().toLocaleString('vi-VN'));
+
+  perPersonText = computed(() => {
+    const d = this.days();
+    if (d <= 0 || this.travelers() <= 0 || this.budget() < 0) return '';
+    const v = Math.round(this.budget() / (this.travelers() * d));
+    return `≈ ${v.toLocaleString('vi-VN')}đ mỗi người mỗi ngày`;
+  });
+
+  rangeText = computed(() => {
+    const s = this.startDate().split('-');
+    const e = this.endDate().split('-');
+    if (s.length < 3 || e.length < 3) return '';
+    return `${s[2]}–${e[2]}/${e[1]}`;
+  });
+
+  stopsText = computed(() => `Khoảng ${Math.max(this.days(), 1) * 4} điểm dừng, xếp theo khoảng cách`);
+
+  weatherText = computed(() => {
+    const f = this.forecast()[this.startDate()];
+    if (!f) return 'Chưa có dự báo cho ngày này (hệ thống chỉ có dự báo trong 16 ngày tới).';
+    const temp = `${Math.round(f.tempMin)}–${Math.round(f.tempMax)}°C`;
+    return f.rainProb >= 0.6
+      ? `${temp}, khả năng mưa cao. Nên mang ô hoặc áo mưa.`
+      : `${temp}, ít mưa. Nên mang áo khoác mỏng cho buổi sáng và tối.`;
+  });
+
+  constructor() {
+    // Tọa độ trung tâm Đà Lạt
+    void this.weather.forecast(11.9404, 108.4583).then((f) => this.forecast.set(f));
+  }
+
+  val(ev: Event): string {
+    return (ev.target as HTMLInputElement).value;
+  }
+
+  step(delta: number): void {
+    this.travelers.update((n) => Math.min(20, Math.max(1, n + delta)));
+  }
+
+  onBudget(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    const negative = input.value.trim().startsWith('-');
+    const digits = input.value.replace(/\D/g, '');
+    const n = digits ? Number(digits) : 0;
+    this.budget.set(negative ? -n : n);
+    input.value = this.budgetText();
+  }
 
   isOn(value: string): boolean {
     return this.selected().includes(value);
@@ -59,27 +137,21 @@ export class PlannerPage {
     );
   }
 
-  async submit(): Promise<void> {
-    this.submitted.set(true);
-    this.error.set('');
-    if (this.form.invalid) return;
+  async submit(ev: Event): Promise<void> {
+    ev.preventDefault();
+    if (!this.valid() || this.loading()) return;
 
-    const v = this.form.getRawValue();
-    const days = (Date.parse(v.endDate) - Date.parse(v.startDate)) / 86400000 + 1;
-    if (!(days >= 1 && days <= 14)) {
-      this.error.set('Ngày kết thúc phải sau ngày bắt đầu, và chuyến đi tối đa 14 ngày.');
-      return;
-    }
-
+    const days = this.days();
     this.loading.set(true);
+    this.error.set('');
     try {
       const tripId = await this.trips.create({
-        title: v.title.trim(),
+        title: `Đà Lạt ${days} ngày ${Math.max(days - 1, 0)} đêm`,
         city: 'Đà Lạt',
-        startDate: v.startDate,
-        endDate: v.endDate,
-        travelers: Number(v.travelers),
-        budget: Number(v.budget),
+        startDate: this.startDate(),
+        endDate: this.endDate(),
+        travelers: this.travelers(),
+        budget: this.budget(),
         preferences: this.selected(),
       });
       await this.trips.generate(tripId);

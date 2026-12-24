@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Firestore, collection, getDocs, limit, query, where } from '@angular/fire/firestore';
-import { Place, PlaceCategory } from '../models/place.model';
+
+import type { Place, PlaceCategory } from '../models/place.model';
 
 export interface PlaceFilter {
   keyword?: string;

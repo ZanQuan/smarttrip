@@ -1,15 +1,18 @@
 import { Injectable, inject } from '@angular/core';
+import type { User } from '@angular/fire/auth';
 import {
-  Auth, User, authState, createUserWithEmailAndPassword,
+  Auth, authState, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, updateProfile,
   sendEmailVerification, sendPasswordResetEmail,
 } from '@angular/fire/auth';
+import { Firestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from '@angular/fire/firestore';
+import type { DocumentData } from '@angular/fire/firestore';
 import {
   setPersistence, browserLocalPersistence, browserSessionPersistence,
   GoogleAuthProvider, FacebookAuthProvider, signInWithPopup,
-  RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult,
+  RecaptchaVerifier, signInWithPhoneNumber,
 } from 'firebase/auth';
-import { Firestore, doc, getDoc, setDoc, serverTimestamp } from '@angular/fire/firestore';
+import type { ConfirmationResult } from 'firebase/auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -19,7 +22,7 @@ export class AuthService {
 
   readonly user$ = authState(this.auth);
 
-  async register(name: string, email: string, password: string) {
+  async register(name: string, email: string, password: string): Promise<User> {
     const { user } = await createUserWithEmailAndPassword(
       this.auth, email.trim().toLowerCase(), password);
     await updateProfile(user, { displayName: name.trim() });
@@ -28,46 +31,61 @@ export class AuthService {
     return user;
   }
 
-  async login(email: string, password: string, remember = true) {
+  async login(email: string, password: string, remember = true): Promise<User> {
     await setPersistence(this.auth,
       remember ? browserLocalPersistence : browserSessionPersistence);
     const { user } = await signInWithEmailAndPassword(
       this.auth, email.trim().toLowerCase(), password);
-    await this.ensureProfile(user); // tạo bù nếu lần đăng ký ghi lỗi
+    await this.ensureProfile(user); 
     return user;
   }
 
-  // Google, Facebook: gọi ngay trong sự kiện bấm nút để popup không bị chặn
-  loginWithGoogle() {
+  
+  loginWithGoogle(): Promise<User> {
     return this.popup(new GoogleAuthProvider());
   }
 
-  loginWithFacebook() {
+  loginWithFacebook(): Promise<User> {
     return this.popup(new FacebookAuthProvider());
   }
 
-  // OTP: phone dạng +84..., containerId là id một thẻ div trống trên trang
+ 
   sendOtp(phone: string, containerId: string): Promise<ConfirmationResult> {
     this.recaptcha?.clear();
     this.recaptcha = new RecaptchaVerifier(this.auth, containerId, { size: 'invisible' });
     return signInWithPhoneNumber(this.auth, phone, this.recaptcha);
   }
 
-  async confirmOtp(confirmation: ConfirmationResult, code: string) {
+  async confirmOtp(confirmation: ConfirmationResult, code: string): Promise<User> {
     const { user } = await confirmation.confirm(code);
     await this.ensureProfile(user);
     return user;
   }
 
-  logout() {
+  logout(): Promise<void> {
     return signOut(this.auth);
   }
 
-  resetPassword(email: string) {
+  resetPassword(email: string): Promise<void> {
     return sendPasswordResetEmail(this.auth, email.trim().toLowerCase());
   }
 
-  private async popup(provider: GoogleAuthProvider | FacebookAuthProvider) {
+  async getProfile(): Promise<DocumentData | undefined> {
+    const user = this.auth.currentUser!;
+    return (await getDoc(doc(this.db, 'users', user.uid))).data();
+  }
+
+  async saveProfile(data: { displayName: string; defaultPreferences: string[]; theme: string }): Promise<void> {
+    const user = this.auth.currentUser!;
+    await updateProfile(user, { displayName: data.displayName });
+    await updateDoc(doc(this.db, 'users', user.uid), { ...data, updatedAt: serverTimestamp() });
+  }
+
+  resendVerification(): Promise<void> {
+    return sendEmailVerification(this.auth.currentUser!);
+  }
+
+  private async popup(provider: GoogleAuthProvider | FacebookAuthProvider): Promise<User> {
     const { user } = await signInWithPopup(this.auth, provider);
     await this.ensureProfile(user);
     return user;
@@ -85,7 +103,7 @@ export class AuthService {
       defaultPreferences: [],
       favoritePlaceIds: [],
       language: 'vi',
-      theme: 'light',
+      theme: 'system',
       notifySettings: { tripReminder: true, shareInvite: true, groupUpdate: true },
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),

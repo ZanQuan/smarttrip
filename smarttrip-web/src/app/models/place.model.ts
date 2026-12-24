@@ -1,4 +1,4 @@
-import { GeoPoint } from '@angular/fire/firestore';
+import type { GeoPoint } from '@angular/fire/firestore';
 
 export type PlaceCategory = 'ATTRACTION' | 'RESTAURANT' | 'HOTEL';
 

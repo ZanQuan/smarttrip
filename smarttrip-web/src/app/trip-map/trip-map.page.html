@@ -1,0 +1,48 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Bản đồ lộ trình</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [routerLink]="['/trips', tripId]">Quay lại</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="chips">
+    @for (d of days(); track d.dayId; let idx = $index) {
+      <ion-chip color="primary" [outline]="selected() !== idx" (click)="selectDay(idx)">
+        <ion-label>Ngày {{ d.dayIndex }}</ion-label>
+      </ion-chip>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+  }
+  @if (error()) {
+    <div class="ion-padding">
+      <ion-text color="danger"><p>{{ error() }}</p></ion-text>
+      <ion-button (click)="load()">Thử lại</ion-button>
+    </div>
+  }
+
+  <div #mapEl class="map"></div>
+
+  @if (selectedDay(); as day) {
+    <div class="stops ion-padding">
+      @for (i of day.items; track i.itemId; let idx = $index) {
+        <div class="stop">
+          <span class="num">{{ idx + 1 }}</span>
+          <div>
+            <strong>{{ i.placeNameSnapshot }}</strong>
+            <div class="muted">{{ i.startTime }} · {{ i.durationMinutes }} phút</div>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">Ngày này chưa có điểm dừng.</p>
+      }
+    </div>
+  }
+</ion-content>

@@ -1,73 +1,54 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
-  IonButton, IonButtons, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-} from '@ionic/angular';
 
-import type { Place } from '../models/place.model';
 import { AuthService } from '../services/auth.service';
-import { PlaceService } from '../services/place.service';
-
-const FALLBACK_IMAGE = 'https://picsum.photos/seed/smarttrip/400/240';
-
-const normalize = (s: string): string =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
-    .toLowerCase().trim();
+import { IconComponent } from '../shared/icon.component';
+import { NavComponent } from '../shared/nav.component';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [
-    AsyncPipe, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSpinner,
-    IonButton, IonButtons, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  ],
+  host: { class: 'ion-page' },
+  imports: [RouterLink, NavComponent, IconComponent],
 })
 export class HomePage {
-  private placeService = inject(PlaceService);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private user = toSignal(this.auth.user$, { initialValue: null });
 
-  user$ = this.auth.user$;
+  readonly cities = ['Đà Lạt', 'Đà Nẵng', 'Hội An', 'Phú Quốc', 'Nha Trang'];
+  readonly seasons = ['Mùa đông', 'Mùa hè', 'Theo khu vực'];
 
-  places = signal<Place[]>([]);
+  // Dữ liệu minh họa giống bản thiết kế
+  readonly destinations = [
+    { name: 'Đà Lạt', desc: 'Thiên nhiên, cà phê, check-in' },
+    { name: 'Hội An', desc: 'Văn hóa, ẩm thực, phố cổ' },
+    { name: 'Đà Nẵng', desc: 'Biển, cầu, ẩm thực' },
+    { name: 'Phú Quốc', desc: 'Nghỉ dưỡng, đảo, hải sản' },
+  ];
+
+  readonly samples = [
+    { tag: 'Mùa đông', tone: '', meta: '3 ngày · 4 người', title: 'Đà Lạt 3 ngày 2 đêm',
+      desc: 'Hồ Xuân Hương, đồi chè Cầu Đất, chợ đêm.', price: '7.350.000đ', rating: '4,8' },
+    { tag: 'Ẩm thực', tone: 'st-pill--food', meta: '4 ngày · 2 người', title: 'Đà Nẵng - Hội An 4 ngày',
+      desc: 'Biển Mỹ Khê, phố cổ, mì Quảng, cao lầu.', price: '9.800.000đ', rating: '4,7' },
+    { tag: 'Nghỉ dưỡng', tone: 'st-pill--stay', meta: '3 ngày · 2 người', title: 'Phú Quốc thư giãn',
+      desc: 'Bãi Sao, chợ đêm, lặn ngắm san hô.', price: '11.200.000đ', rating: '4,6' },
+  ];
+
+  city = signal('Đà Lạt');
+  season = signal('Mùa đông');
   query = signal('');
-  loading = signal(true);
-  error = signal('');
 
-  filtered = computed<Place[]>(() => {
-    const q = normalize(this.query());
-    return q ? this.places().filter((p) => p.nameNormalized.includes(q)) : this.places();
+  firstName = computed(() => {
+    const name = (this.user()?.displayName ?? '').trim();
+    return name ? name.split(/\s+/).pop()! : 'bạn';
   });
 
-  constructor() {
-    void this.load();
-  }
-
-  async load(): Promise<void> {
-    this.loading.set(true);
-    this.error.set('');
-    try {
-      this.places.set(await this.placeService.search('Đà Lạt'));
-    } catch {
-      this.error.set('Không tải được danh sách địa điểm.');
-    } finally {
-      this.loading.set(false);
-    }
-  }
-
-  onSearch(ev: Event): void {
-    this.query.set((ev as CustomEvent).detail.value ?? '');
-  }
-
-  imageOf(p: Place): string {
-    return p.images?.[0] ?? FALLBACK_IMAGE;
-  }
-
-  async logout(): Promise<void> {
-    await this.auth.logout();
-    await this.router.navigateByUrl('/login');
+  search(ev: Event): void {
+    ev.preventDefault();
+    void this.router.navigateByUrl('/places');
   }
 }

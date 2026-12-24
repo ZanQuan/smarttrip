@@ -1,56 +1,87 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>SmartTrip</ion-title>
-    <ion-buttons slot="end">
-      @if (user$ | async) {
-        <ion-button routerLink="/trips">Chuyến đi</ion-button>
-        <ion-button routerLink="/profile">Tài khoản</ion-button>
-        <ion-button (click)="logout()">Đăng xuất</ion-button>
-      } @else {
-        <ion-button routerLink="/login">Đăng nhập</ion-button>
+<app-nav active="home" />
+
+<div class="st-body">
+  <div class="st-container home">
+    <section class="hero">
+      <p class="st-eyebrow">Xin chào, {{ firstName() }}</p>
+      <h1 class="st-display">Bạn muốn đi đâu tiếp theo?</h1>
+
+      <form class="search" (submit)="search($event)">
+        <label class="st-input-icon search__field">
+          <app-icon name="search" />
+          <input
+            class="st-input"
+            type="search"
+            placeholder="Tìm thành phố, ví dụ Đà Lạt"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+          />
+        </label>
+        <a class="st-btn st-btn--primary" routerLink="/planner">
+          <app-icon name="plus" /> Tạo lộ trình mới
+        </a>
+      </form>
+
+      <div class="chips">
+        @for (c of cities; track c) {
+          <button type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c)">
+            {{ c }}
+          </button>
+        }
+      </div>
+      @if (city() !== 'Đà Lạt') {
+        <p class="st-muted hint">Dữ liệu {{ city() }} sắp ra mắt, hiện đang thí điểm ở Đà Lạt.</p>
       }
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+    </section>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <ion-searchbar placeholder="Tìm điểm đến..." (ionInput)="onSearch($event)"></ion-searchbar>
-
-  <ion-button expand="block" color="secondary" routerLink="/planner">
-    Tạo lộ trình mới
-  </ion-button>
-  <ion-button expand="block" fill="outline" color="primary" routerLink="/places">
-    Khám phá địa điểm
-  </ion-button>
-
-  <h2>Điểm đến nổi bật</h2>
-
-  @if (loading()) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner></ion-spinner>
+    <div class="section-head">
+      <h2 class="st-h2">Điểm đến nổi bật</h2>
+      <a routerLink="/places" class="link">Xem tất cả</a>
     </div>
-  } @else if (error()) {
-    <p>{{ error() }}</p>
-    <ion-button (click)="load()">Thử lại</ion-button>
-  } @else {
-    @for (p of filtered(); track p.placeId) {
-      <ion-card button [routerLink]="['/places', p.placeId]">
-        <img [src]="imageOf(p)" [alt]="p.name" />
-        <ion-card-header>
-          <ion-card-title>{{ p.name }}</ion-card-title>
-          <ion-card-subtitle>
-            {{ p.city }} ·
-            @if (p.ratingCount > 0) {
-              ★ {{ p.ratingAvg }}
-            } @else {
-              Chưa có đánh giá
-            }
-          </ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>{{ p.address }}</ion-card-content>
-      </ion-card>
-    } @empty {
-      <p>Không tìm thấy địa điểm phù hợp.</p>
-    }
-  }
-</ion-content>
+    <div class="dest-grid">
+      @for (d of destinations; track d.name) {
+        <article class="st-card dest">
+          <div class="dest__img"><span>Ảnh {{ d.name }}</span></div>
+          <h3 class="st-h3">{{ d.name }}</h3>
+          <p class="st-muted">{{ d.desc }}</p>
+        </article>
+      }
+    </div>
+
+    <div class="section-head">
+      <h2 class="st-h2">Lộ trình mẫu theo mùa</h2>
+      <div class="chips chips--right">
+        @for (s of seasons; track s) {
+          <button type="button" class="st-chip" [class.is-on]="season() === s" (click)="season.set(s)">
+            {{ s }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="sample-grid">
+      @for (s of samples; track s.title) {
+        <article class="st-card sample">
+          <div class="sample__top">
+            <span class="st-pill" [class]="'st-pill ' + s.tone">{{ s.tag }}</span>
+            <span class="st-muted">{{ s.meta }}</span>
+          </div>
+          <h3 class="st-h3">{{ s.title }}</h3>
+          <p class="st-muted">{{ s.desc }}</p>
+          <div class="sample__bottom">
+            <strong>{{ s.price }}</strong>
+            <span class="rating"><app-icon name="star" [size]="15" /> {{ s.rating }}</span>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="promo">
+      <app-icon name="clock" [size]="22" />
+      <div class="promo__text">
+        <strong>Ưu đãi từ đối tác lưu trú và nhà hàng</strong>
+        <span class="st-muted">Khu vực dành cho ưu đãi sau khi ra mắt. Mục này đang dùng nội dung giữ chỗ.</span>
+      </div>
+      <button type="button" class="st-btn st-btn--outline">Xem ưu đãi</button>
+    </div>
+  </div>
+</div>

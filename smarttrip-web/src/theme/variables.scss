@@ -1,5 +1,5 @@
 :root {
-  --ion-font-family: 'Be Vietnam Pro', sans-serif;
+  --ion-font-family: 'Be Vietnam Pro', system-ui, sans-serif;
 
   --ion-color-primary: #0b6e78;
   --ion-color-primary-rgb: 11, 110, 120;
@@ -17,4 +17,19 @@
 
   --ion-background-color: #f7f5f0;
   --ion-background-color-rgb: 247, 245, 240;
+  --ion-text-color: #14232b;
+  --ion-text-color-rgb: 20, 35, 43;
+
+  /* Bảng màu SmartTrip (UI Kit v1.0) */
+  --st-teal: #0b6e78;
+  --st-teal-dark: #084f57;
+  --st-teal-light: #e6f2f3;
+  --st-orange: #c94a1b;
+  --st-sand: #f7f5f0;
+  --st-ink: #14232b;
+  --st-gray: #5b6b73;
+  --st-border: #e3e0d8;
+  --st-error: #b3261e;
+  --st-success: #1b7f4b;
+  --st-disabled: #93b9be;
 }

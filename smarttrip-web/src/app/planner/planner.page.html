@@ -1,91 +1,151 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Tạo lộ trình</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/home">Trang chủ</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="planner" title="Tạo lộ trình mới" />
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="planner-form">
-    <p class="dest">Điểm đến: <strong>Đà Lạt</strong></p>
+<div class="st-body">
+  <div class="st-container planner">
+    <header class="head">
+      <p class="st-eyebrow">Smart Planner</p>
+      <h1 class="st-display">Tạo lộ trình mới</h1>
+      <p class="st-muted">Điền thông tin, hệ thống sẽ gợi ý khung lộ trình theo từng ngày để bạn chỉnh sửa.</p>
+    </header>
 
-    <ion-input
-      label="Tên chuyến đi"
-      labelPlacement="floating"
-      fill="outline"
-      formControlName="title"
-    ></ion-input>
-    @if (submitted() && form.controls.title.invalid) {
-      <ion-text color="danger"><small>Vui lòng nhập tên chuyến đi.</small></ion-text>
-    }
+    <div class="grid">
+      <form class="st-card form" (submit)="submit($event)" novalidate>
+        <div class="field">
+          <label class="st-label">Điểm đến</label>
+          <div class="st-input-icon">
+            <app-icon name="pin" />
+            <input class="st-input" value="Đà Lạt, Lâm Đồng" readonly />
+          </div>
+        </div>
 
-    <ion-input
-      label="Ngày bắt đầu"
-      labelPlacement="stacked"
-      fill="outline"
-      type="date"
-      formControlName="startDate"
-    ></ion-input>
-    @if (submitted() && form.controls.startDate.invalid) {
-      <ion-text color="danger"><small>Vui lòng chọn ngày bắt đầu.</small></ion-text>
-    }
+        <div class="row2">
+          <div class="field">
+            <label class="st-label" for="sd">Ngày đi</label>
+            <div class="st-input-icon">
+              <app-icon name="calendar" />
+              <input
+                id="sd"
+                type="date"
+                class="st-input"
+                [value]="startDate()"
+                [class.is-error]="errors().dates"
+                (input)="startDate.set(val($event))"
+              />
+            </div>
+          </div>
+          <div class="field">
+            <label class="st-label" for="ed">Ngày về</label>
+            <div class="st-input-icon">
+              <app-icon name="calendar" />
+              <input
+                id="ed"
+                type="date"
+                class="st-input"
+                [value]="endDate()"
+                [class.is-error]="errors().dates"
+                (input)="endDate.set(val($event))"
+              />
+            </div>
+          </div>
+        </div>
+        @if (errors().dates) {
+          <div class="st-field-error err-row">{{ errors().dates }}</div>
+        }
 
-    <ion-input
-      label="Ngày kết thúc"
-      labelPlacement="stacked"
-      fill="outline"
-      type="date"
-      formControlName="endDate"
-    ></ion-input>
-    @if (submitted() && form.controls.endDate.invalid) {
-      <ion-text color="danger"><small>Vui lòng chọn ngày kết thúc.</small></ion-text>
-    }
+        <div class="row2">
+          <div class="field">
+            <label class="st-label">Số người</label>
+            <div class="stepper">
+              <button type="button" class="st-btn st-btn--outline" aria-label="Giảm" (click)="step(-1)">−</button>
+              <strong>{{ travelers() }}</strong>
+              <button type="button" class="st-btn st-btn--outline" aria-label="Tăng" (click)="step(1)">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="st-label" for="bd">Ngân sách dự kiến (VND)</label>
+            <input
+              id="bd"
+              class="st-input"
+              type="text"
+              inputmode="numeric"
+              [value]="budgetText()"
+              [class.is-error]="errors().budget"
+              (input)="onBudget($event)"
+            />
+            @if (errors().budget) {
+              <div class="st-field-error">{{ errors().budget }}</div>
+            } @else {
+              <div class="st-muted per">{{ perPersonText() }}</div>
+            }
+          </div>
+        </div>
 
-    <ion-input
-      label="Số người"
-      labelPlacement="stacked"
-      fill="outline"
-      type="number"
-      min="1"
-      formControlName="travelers"
-    ></ion-input>
-    @if (submitted() && form.controls.travelers.invalid) {
-      <ion-text color="danger"><small>Số người tối thiểu là 1.</small></ion-text>
-    }
+        <div class="field">
+          <label class="st-label">Sở thích</label>
+          <div class="chips">
+            @for (o of options; track o.value) {
+              <button type="button" class="st-chip" [class.is-on]="isOn(o.value)" (click)="toggle(o.value)">
+                {{ o.label }}
+              </button>
+            }
+          </div>
+        </div>
 
-    <ion-input
-      label="Ngân sách cả chuyến (VND)"
-      labelPlacement="stacked"
-      fill="outline"
-      type="number"
-      min="0"
-      formControlName="budget"
-    ></ion-input>
-    @if (submitted() && form.controls.budget.invalid) {
-      <ion-text color="danger"><small>Ngân sách không hợp lệ.</small></ion-text>
-    }
+        <div class="field">
+          <label class="st-label">Nhịp độ mỗi ngày</label>
+          <div class="st-segment pace">
+            @for (p of paces; track p) {
+              <button type="button" [class.is-on]="pace() === p" (click)="pace.set(p)">{{ p }}</button>
+            }
+          </div>
+        </div>
 
-    <h3>Sở thích</h3>
-    <div class="chips">
-      @for (o of options; track o.value) {
-        <ion-chip color="primary" [outline]="!isOn(o.value)" (click)="toggle(o.value)">
-          <ion-label>{{ o.label }}</ion-label>
-        </ion-chip>
-      }
+        <label class="check">
+          <input type="checkbox" [checked]="preferIndoorWhenRain()" (change)="preferIndoorWhenRain.set(!preferIndoorWhenRain())" />
+          Ưu tiên hoạt động trong nhà khi trời mưa (dùng dự báo thời tiết)
+        </label>
+
+        @if (error()) {
+          <div class="st-field-error err-row">{{ error() }}</div>
+        }
+
+        <button type="submit" class="st-btn st-btn--primary st-btn--block" [disabled]="!valid() || loading()">
+          {{ loading() ? 'Đang tạo lộ trình...' : 'Tạo lộ trình tự động' }}
+        </button>
+        <p class="st-muted note">
+          Nút bị khóa và hiện lỗi dưới ô nhập khi: thiếu điểm đến, ngày về nhỏ hơn ngày đi, hoặc ngân sách là số âm.
+        </p>
+      </form>
+
+      <aside class="side">
+        <section class="st-card box">
+          <p class="st-eyebrow">Bạn sẽ nhận được</p>
+          <ul class="list">
+            <li>
+              <app-icon name="calendar" />
+              {{ days() || 0 }} ngày, chia Sáng – Trưa – Chiều – Tối
+            </li>
+            <li><app-icon name="pin" /> {{ stopsText() }}</li>
+            <li><app-icon name="wallet" /> Chi phí ước tính so với ngân sách</li>
+          </ul>
+        </section>
+
+        <section class="st-card box">
+          <p class="st-eyebrow">Thời tiết dự kiến</p>
+          <div class="weather">
+            <app-icon name="sun" [size]="24" />
+            <div>
+              <strong>Đà Lạt · {{ rangeText() }}</strong>
+              <p class="st-muted">{{ weatherText() }}</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="st-alert st-alert--ok">
+          <app-icon name="check" [size]="16" />
+          Dữ liệu địa điểm Đà Lạt đã sẵn sàng (thành phố thí điểm).
+        </div>
+      </aside>
     </div>
-
-    @if (error()) {
-      <ion-text color="danger"><p>{{ error() }}</p></ion-text>
-    }
-
-    <ion-button expand="block" type="submit" [disabled]="loading()">
-      @if (loading()) {
-        <ion-spinner name="dots"></ion-spinner>
-      } @else {
-        Tạo lộ trình
-      }
-    </ion-button>
-  </form>
-</ion-content>
+  </div>
+</div>

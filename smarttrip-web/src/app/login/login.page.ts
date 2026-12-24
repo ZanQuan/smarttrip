@@ -1,23 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonSegment, IonSegmentButton,
-  IonLabel, IonInput, IonButton, IonText, IonSpinner,
-} from '@ionic/angular';
 
 import { AuthService } from '../services/auth.service';
+import { BrandComponent } from '../shared/brand.component';
+import { IconComponent } from '../shared/icon.component';
 
 type Mode = 'login' | 'register';
+type Field = 'name' | 'email' | 'password';
 
 @Component({
   selector: 'app-login',
   templateUrl: 'login.page.html',
   styleUrls: ['login.page.scss'],
-  imports: [
-    ReactiveFormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonSegment,
-    IonSegmentButton, IonLabel, IonInput, IonButton, IonText, IonSpinner,
-  ],
+  host: { class: 'ion-page' },
+  imports: [ReactiveFormsModule, BrandComponent, IconComponent],
 })
 export class LoginPage {
   private fb = inject(FormBuilder);
@@ -25,21 +22,23 @@ export class LoginPage {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  mode = signal<Mode>('login');
+  mode = signal<Mode>('register');
   loading = signal(false);
   submitted = signal(false);
   error = signal('');
+  notice = signal('');
 
   form = this.fb.nonNullable.group({
-    name: [''],
+    name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
+    remember: [true],
   });
 
-  setMode(ev: Event): void {
-    const value = (ev as CustomEvent).detail.value as Mode;
+  setMode(value: Mode): void {
     this.mode.set(value);
     this.error.set('');
+    this.notice.set('');
     this.submitted.set(false);
 
     const name = this.form.controls.name;
@@ -51,19 +50,54 @@ export class LoginPage {
     name.updateValueAndValidity();
   }
 
+  constructor() {
+    this.setMode('register');
+  }
+
+  fieldError(field: Field): string {
+    const c = this.form.controls[field];
+    if (!(this.submitted() || c.touched) || c.valid) return '';
+    if (field === 'name') return 'Vui lòng nhập họ và tên.';
+    if (field === 'email') return 'Email chưa đúng định dạng, ví dụ ten@gmail.com.';
+    return 'Mật khẩu cần tối thiểu 8 ký tự.';
+  }
+
+  social(provider: string): void {
+    this.notice.set('');
+    this.error.set(`Đăng nhập bằng ${provider} sẽ có ở phiên bản sau.`);
+  }
+
+  async forgot(): Promise<void> {
+    this.error.set('');
+    this.notice.set('');
+    const email = this.form.controls.email;
+    if (email.invalid) {
+      email.markAsTouched();
+      this.error.set('Nhập email hợp lệ ở ô phía trên rồi bấm "Quên mật khẩu?" lại.');
+      return;
+    }
+    try {
+      await this.auth.resetPassword(email.value);
+      this.notice.set('Đã gửi email đặt lại mật khẩu, vui lòng kiểm tra hộp thư.');
+    } catch (e) {
+      this.error.set(this.messageOf(e));
+    }
+  }
+
   async submit(): Promise<void> {
     this.submitted.set(true);
+    this.notice.set('');
     if (this.form.invalid) return;
 
     this.loading.set(true);
     this.error.set('');
-    const { name, email, password } = this.form.getRawValue();
+    const { name, email, password, remember } = this.form.getRawValue();
 
     try {
       if (this.mode() === 'register') {
         await this.auth.register(name, email, password);
       } else {
-        await this.auth.login(email, password);
+        await this.auth.login(email, password, remember);
       }
       const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/home';
       await this.router.navigateByUrl(returnUrl);

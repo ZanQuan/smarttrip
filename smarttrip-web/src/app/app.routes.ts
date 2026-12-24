@@ -28,6 +28,16 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./trips/trips.page').then((m) => m.TripsPage),
   },
+    {
+    path: 'trips/:tripId/budget',
+    canActivate: [authGuard],
+    loadComponent: () => import('./budget/budget.page').then((m) => m.BudgetPage),
+  },
+    {
+    path: 'trips/:tripId/map',
+    canActivate: [authGuard],
+    loadComponent: () => import('./trip-map/trip-map.page').then((m) => m.TripMapPage),
+  },
   {
     path: 'trips/:tripId',
     canActivate: [authGuard],
@@ -42,6 +52,11 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./forgot-password/forgot-password.page').then((m) => m.ForgotPasswordPage),
   },
   {
     path: '',

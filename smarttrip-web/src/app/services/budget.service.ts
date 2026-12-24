@@ -1,17 +1,56 @@
 import { Injectable, inject } from '@angular/core';
 import {
   Firestore, collection, doc, getDocs, runTransaction, updateDoc,
-  arrayUnion, increment, serverTimestamp,
+  arrayUnion, arrayRemove, increment, serverTimestamp,
 } from '@angular/fire/firestore';
-import { TripService } from './trip.service';
-import { Expense, settle } from '../utils/settlement';
+
+import type { Expense } from '../models/expense.model';
+import type { Trip } from '../models/trip.model';
+
+type NewExpense = Pick<Expense, 'title' | 'amountVnd' | 'category' | 'paidBy' | 'splitAmong'>;
 
 @Injectable({ providedIn: 'root' })
 export class BudgetService {
   private db = inject(Firestore);
-  private trips = inject(TripService);
+  private ids = new WeakMap<Expense, string>();
 
-  async addMember(tripId: string, name: string) {
+  async list(tripId: string): Promise<Expense[]> {
+    const snap = await getDocs(collection(this.db, 'trips', tripId, 'expenses'));
+    return snap.docs.map((d) => {
+      const expense = { ...d.data(), id: d.id, expenseId: d.id } as unknown as Expense;
+      this.ids.set(expense, d.id);
+      return expense;
+    });
+  }
+
+  async add(tripId: string, input: NewExpense): Promise<string> {
+    const tripRef = doc(this.db, 'trips', tripId);
+    const ref = doc(collection(tripRef, 'expenses'));
+    await runTransaction(this.db, async (tx) => {
+      tx.set(ref, { ...input, id: ref.id, expenseId: ref.id, createdAt: serverTimestamp() });
+      tx.update(tripRef, {
+        totalActualCost: increment(input.amountVnd), updatedAt: serverTimestamp(),
+      });
+    });
+    return ref.id;
+  }
+
+  async remove(tripId: string, expense: Expense): Promise<void> {
+    const id = this.ids.get(expense);
+    if (!id) throw new Error('Không tìm thấy khoản chi');
+    const tripRef = doc(this.db, 'trips', tripId);
+    const ref = doc(tripRef, 'expenses', id);
+    await runTransaction(this.db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) return;
+      tx.delete(ref);
+      tx.update(tripRef, {
+        totalActualCost: increment(-snap.data()['amountVnd']), updatedAt: serverTimestamp(),
+      });
+    });
+  }
+
+  async addParticipant(tripId: string, name: string): Promise<string> {
     const participantId = crypto.randomUUID();
     await updateDoc(doc(this.db, 'trips', tripId), {
       participants: arrayUnion({ participantId, name: name.trim(), uid: null }),
@@ -20,56 +59,10 @@ export class BudgetService {
     return participantId;
   }
 
-  async addExpense(tripId: string, input: Omit<Expense, 'expenseId'>) {
-    if (!Number.isInteger(input.amount) || input.amount <= 0 || input.amount > 999_000_000) {
-      throw new Error('Số tiền không hợp lệ');
-    }
-    if (!input.splitAmongIds.length) throw new Error('Chọn ít nhất 1 người chia');
-
-    const tripRef = doc(this.db, 'trips', tripId);
-    const ref = doc(collection(tripRef, 'expenses'));
-    await runTransaction(this.db, async (tx) => {
-      tx.set(ref, { ...input, expenseId: ref.id, createdAt: serverTimestamp() });
-      tx.update(tripRef, {
-        totalActualCost: increment(input.amount), updatedAt: serverTimestamp(),
-      });
+  async removeParticipant(tripId: string, participant: Trip['participants'][number]): Promise<void> {
+    await updateDoc(doc(this.db, 'trips', tripId), {
+      participants: arrayRemove(participant),
+      updatedAt: serverTimestamp(),
     });
-    return ref.id;
-  }
-
-  async removeExpense(tripId: string, expenseId: string) {
-    const tripRef = doc(this.db, 'trips', tripId);
-    const ref = doc(tripRef, 'expenses', expenseId);
-    await runTransaction(this.db, async (tx) => {
-      const snap = await tx.get(ref);
-      if (!snap.exists()) return;
-      tx.delete(ref);
-      tx.update(tripRef, {
-        totalActualCost: increment(-snap.data()['amount']), updatedAt: serverTimestamp(),
-      });
-    });
-  }
-
-  async summary(tripId: string) {
-    const trip = await this.trips.get(tripId);
-    if (!trip) throw new Error('Không tìm thấy chuyến đi');
-    const snap = await getDocs(collection(this.db, 'trips', tripId, 'expenses'));
-    const expenses = snap.docs.map((d) => d.data() as Expense);
-
-    const actual = expenses.reduce((s, e) => s + e.amount, 0);
-    const ratio = trip.budget > 0 ? actual / trip.budget : 0;
-    const level = ratio > 1 ? 'RED' : ratio >= 0.8 ? 'YELLOW' : 'GREEN';
-
-    const names = new Map(trip.participants.map((p) => [p.participantId, p.name]));
-    const settlements = settle([...names.keys()], expenses).map((s) =>
-      ({ ...s, fromName: names.get(s.from), toName: names.get(s.to) }));
-
-    return {
-      expenses, actual, level,
-      budget: trip.budget,
-      estimated: trip.totalEstimatedCost,
-      remaining: trip.budget - actual,
-      settlements,
-    };
   }
 }

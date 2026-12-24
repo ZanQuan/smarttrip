@@ -1,66 +1,111 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>SmartTrip</ion-title>
-  </ion-toolbar>
-</ion-header>
+<div class="login">
+  <aside class="login__brand">
+    <app-brand [inverse]="true" />
+    <h2 class="headline">Lên lộ trình cả chuyến đi trong vài phút</h2>
+    <ul class="points">
+      <li><app-icon name="star" /><span>Gợi ý từng ngày theo sở thích, ngân sách và số người.</span></li>
+      <li><app-icon name="map" /><span>Xem tuyến trên bản đồ, kiểm tra giờ mở cửa và thời gian di chuyển.</span></li>
+      <li><app-icon name="wallet" /><span>Theo dõi chi tiêu và chia tiền nhóm trong cùng một nơi.</span></li>
+    </ul>
+    <div class="sample">
+      <div class="sample__top">
+        <span class="st-pill">Lộ trình mẫu</span>
+        <small>3 ngày · 4 người</small>
+      </div>
+      <strong>Đà Lạt 3 ngày 2 đêm</strong>
+      <p><app-icon name="pin" [size]="16" /> 12 điểm dừng · dự kiến 7.350.000đ</p>
+    </div>
+  </aside>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <div class="auth-card">
-    <ion-segment [value]="mode()" (ionChange)="setMode($event)">
-      <ion-segment-button value="login">
-        <ion-label>Đăng nhập</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="register">
-        <ion-label>Đăng ký</ion-label>
-      </ion-segment-button>
-    </ion-segment>
+  <main class="login__form">
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <app-brand class="mobile-brand" />
 
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h1 class="title">{{ mode() === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}</h1>
+      <p class="sub">
+        {{ mode() === 'register' ? 'Bắt đầu lập lộ trình đầu tiên của bạn.' : 'Chào mừng bạn quay lại SmartTrip.' }}
+      </p>
+
+      <div class="st-segment" role="tablist">
+        <button type="button" [class.is-on]="mode() === 'register'" (click)="setMode('register')">Đăng ký</button>
+        <button type="button" [class.is-on]="mode() === 'login'" (click)="setMode('login')">Đăng nhập</button>
+      </div>
+
+      <div class="social">
+        <button type="button" class="st-btn st-btn--outline" (click)="social('Google')">
+          <b class="g">G</b> Google
+        </button>
+        <button type="button" class="st-btn st-btn--outline" (click)="social('Facebook')">
+          <b class="f">f</b> Facebook
+        </button>
+      </div>
+
+      <div class="or"><span>hoặc dùng email / số điện thoại</span></div>
+
       @if (mode() === 'register') {
-        <ion-input
-          label="Họ tên"
-          labelPlacement="floating"
-          fill="outline"
-          formControlName="name"
-        ></ion-input>
-        @if (submitted() && form.controls.name.invalid) {
-          <ion-text color="danger"><small>Vui lòng nhập họ tên.</small></ion-text>
+        <div class="field">
+          <label class="st-label" for="name">Họ và tên</label>
+          <input id="name" class="st-input" formControlName="name" [class.is-error]="fieldError('name')" />
+          @if (fieldError('name')) {
+            <div class="st-field-error">{{ fieldError('name') }}</div>
+          }
+        </div>
+      }
+
+      <div class="field">
+        <label class="st-label" for="email">Email hoặc số điện thoại</label>
+        <input
+          id="email"
+          class="st-input"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+          [class.is-error]="fieldError('email')"
+        />
+        @if (fieldError('email')) {
+          <div class="st-field-error">{{ fieldError('email') }}</div>
         }
-      }
+      </div>
 
-      <ion-input
-        label="Email"
-        labelPlacement="floating"
-        fill="outline"
-        type="email"
-        formControlName="email"
-      ></ion-input>
-      @if (submitted() && form.controls.email.invalid) {
-        <ion-text color="danger"><small>Email không hợp lệ.</small></ion-text>
-      }
+      <div class="field">
+        <label class="st-label" for="password">Mật khẩu</label>
+        <input
+          id="password"
+          class="st-input"
+          type="password"
+          autocomplete="current-password"
+          formControlName="password"
+          [class.is-error]="fieldError('password')"
+        />
+        @if (fieldError('password')) {
+          <div class="st-field-error">{{ fieldError('password') }}</div>
+        }
+      </div>
 
-      <ion-input
-        label="Mật khẩu"
-        labelPlacement="floating"
-        fill="outline"
-        type="password"
-        formControlName="password"
-      ></ion-input>
-      @if (submitted() && form.controls.password.invalid) {
-        <ion-text color="danger"><small>Mật khẩu tối thiểu 8 ký tự.</small></ion-text>
-      }
+      <label class="remember">
+        <input type="checkbox" formControlName="remember" />
+        Ghi nhớ đăng nhập trên thiết bị này
+      </label>
 
       @if (error()) {
-        <ion-text color="danger"><p>{{ error() }}</p></ion-text>
+        <div class="st-field-error msg">{{ error() }}</div>
+      }
+      @if (notice()) {
+        <div class="st-alert st-alert--ok msg">{{ notice() }}</div>
       }
 
-      <ion-button expand="block" type="submit" [disabled]="loading()">
-        @if (loading()) {
-          <ion-spinner name="dots"></ion-spinner>
+      <button type="submit" class="st-btn st-btn--primary st-btn--block" [disabled]="loading()">
+        {{ loading() ? 'Đang xử lý...' : mode() === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}
+      </button>
+
+      <p class="foot">
+        @if (mode() === 'register') {
+          Đã có tài khoản? <button type="button" class="link" (click)="setMode('login')">Đăng nhập</button>
         } @else {
-          {{ mode() === 'login' ? 'Đăng nhập' : 'Đăng ký' }}
+          Chưa có tài khoản? <button type="button" class="link" (click)="setMode('register')">Đăng ký</button>
         }
-      </ion-button>
+        · <button type="button" class="link" (click)="forgot()">Quên mật khẩu?</button>
+      </p>
     </form>
-  </div>
-</ion-content>
+  </main>
+</div>
