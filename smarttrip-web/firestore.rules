@@ -11,6 +11,17 @@ service cloud.firestore {
     match /places/{placeId} {
       allow read: if resource.data.status == 'ACTIVE';
     }
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && reviewId == request.resource.data.placeId + '_' + request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+      allow delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
     match /trips/{tripId} {
       allow read: if resource.data.isPublic == true
         || (request.auth != null && resource.data.ownerId == request.auth.uid);
@@ -25,10 +36,6 @@ service cloud.firestore {
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.budget >= 0
         && request.resource.data.travelers >= 1;
-      // người sao chép chỉ được tăng cloneCount thêm 1
-      allow update: if request.auth != null && resource.data.isPublic == true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cloneCount'])
-        && request.resource.data.cloneCount == resource.data.get('cloneCount', 0) + 1;
 
       match /expenses/{expenseId} {
         allow read, delete: if request.auth != null
