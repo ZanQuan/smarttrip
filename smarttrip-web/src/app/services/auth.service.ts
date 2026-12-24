@@ -9,13 +9,16 @@ import { Firestore, doc, getDoc, setDoc, updateDoc, serverTimestamp } from '@ang
 import type { DocumentData } from '@angular/fire/firestore';
 import {
   setPersistence, browserLocalPersistence, browserSessionPersistence,
-  GoogleAuthProvider, signInWithPopup,
+  GoogleAuthProvider, FacebookAuthProvider, signInWithPopup,
+  RecaptchaVerifier, signInWithPhoneNumber,
 } from 'firebase/auth';
+import type { ConfirmationResult } from 'firebase/auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private auth = inject(Auth);
   private db = inject(Firestore);
+  private recaptcha?: RecaptchaVerifier;
 
   readonly user$ = authState(this.auth);
 
@@ -33,12 +36,28 @@ export class AuthService {
       remember ? browserLocalPersistence : browserSessionPersistence);
     const { user } = await signInWithEmailAndPassword(
       this.auth, email.trim().toLowerCase(), password);
-    await this.ensureProfile(user); // tạo bù nếu lần đăng ký ghi lỗi
+    await this.ensureProfile(user); 
     return user;
   }
 
-  async loginWithGoogle(): Promise<User> {
-    const { user } = await signInWithPopup(this.auth, new GoogleAuthProvider());
+  
+  loginWithGoogle(): Promise<User> {
+    return this.popup(new GoogleAuthProvider());
+  }
+
+  loginWithFacebook(): Promise<User> {
+    return this.popup(new FacebookAuthProvider());
+  }
+
+ 
+  sendOtp(phone: string, containerId: string): Promise<ConfirmationResult> {
+    this.recaptcha?.clear();
+    this.recaptcha = new RecaptchaVerifier(this.auth, containerId, { size: 'invisible' });
+    return signInWithPhoneNumber(this.auth, phone, this.recaptcha);
+  }
+
+  async confirmOtp(confirmation: ConfirmationResult, code: string): Promise<User> {
+    const { user } = await confirmation.confirm(code);
     await this.ensureProfile(user);
     return user;
   }
@@ -64,6 +83,12 @@ export class AuthService {
 
   resendVerification(): Promise<void> {
     return sendEmailVerification(this.auth.currentUser!);
+  }
+
+  private async popup(provider: GoogleAuthProvider | FacebookAuthProvider): Promise<User> {
+    const { user } = await signInWithPopup(this.auth, provider);
+    await this.ensureProfile(user);
+    return user;
   }
 
   private async ensureProfile(user: User) {
