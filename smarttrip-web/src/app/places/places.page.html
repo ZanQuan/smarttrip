@@ -1,64 +1,66 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Khám phá</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/home">Trang chủ</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="explore" title="Khám phá" />
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <ion-searchbar placeholder="Tìm địa điểm..." (ionInput)="onSearch($event)"></ion-searchbar>
+<div class="st-body"><div class="st-container">
+  <header class="head">
+    <div>
+      <p class="st-eyebrow">Khám phá</p>
+      <h1 class="st-display">Địa điểm ở Đà Lạt</h1>
+    </div>
+    <input class="st-input search" type="search" placeholder="Tìm theo tên địa điểm"
+      (input)="keyword.set($any($event.target).value)" />
+  </header>
 
-  <div class="chips">
-    @for (c of chips; track c.label) {
-      <ion-chip
-        color="primary"
-        [outline]="category() !== c.value"
-        (click)="selectCategory(c.value)"
-      >
-        <ion-label>{{ c.label }}</ion-label>
-      </ion-chip>
+  <div class="st-segment cats">
+    @for (c of cats; track c.value) {
+      <button type="button" [class.is-on]="category() === c.value" (click)="category.set(c.value)">{{ c.label }}</button>
     }
   </div>
 
-  @if (loading()) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner></ion-spinner>
+  @if (loading()) { <ion-spinner></ion-spinner> }
+  @if (error()) { <p class="st-field-error">{{ error() }}</p> }
+
+  <div class="layout">
+    <aside class="st-card box">
+      <p class="st-eyebrow">Bộ lọc</p>
+      @for (g of groups; track g.key) {
+        <p class="st-label">{{ g.label }}</p>
+        <div class="chips">
+          @for (o of g.options; track o.value) {
+            <button type="button" class="st-chip" [class.is-on]="filters()[g.key] === o.value"
+              (click)="toggle(g.key, o.value)">{{ o.label }}</button>
+          }
+        </div>
+      }
+      <button type="button" class="st-btn st-btn--outline st-btn--block" (click)="filters.set({})">Xóa bộ lọc</button>
+    </aside>
+
+    <div class="cards">
+      @for (p of filtered(); track p.placeId) {
+        <button type="button" class="st-card card" [class.is-on]="current()?.placeId === p.placeId" (click)="pick(p)">
+          <span class="img" [style.background-image]="image(p)">{{ p.name }}</span>
+          <span class="line"><strong>{{ p.name }}</strong><span>☆ {{ p.ratingCount ? p.ratingAvg : '–' }}</span></span>
+          <small>{{ price(p) }} · {{ km(p) }} km · {{ hours(p) }}</small>
+        </button>
+      } @empty {
+        @if (!loading()) { <p class="st-muted">Không có địa điểm phù hợp.</p> }
+      }
     </div>
-  } @else if (error()) {
-    <p>{{ error() }}</p>
-    <ion-button (click)="load()">Thử lại</ion-button>
-  } @else {
-    <ion-grid>
-      <ion-row>
-        @for (p of filtered(); track p.placeId) {
-          <ion-col size="12" sizeMd="6" sizeLg="4">
-            <ion-card button [routerLink]="['/places', p.placeId]">
-              <img [src]="imageOf(p)" [alt]="p.name" />
-              <ion-card-header>
-                <ion-card-title>{{ p.name }}</ion-card-title>
-                <ion-card-subtitle>
-                  {{ p.city }} ·
-                  @if (p.ratingCount > 0) {
-                    ★ {{ p.ratingAvg }}
-                  } @else {
-                    Chưa có đánh giá
-                  }
-                </ion-card-subtitle>
-              </ion-card-header>
-              <ion-card-content>
-                <div>{{ p.address }}</div>
-                <div>{{ priceText(p) }}</div>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-        } @empty {
-          <ion-col size="12">
-            <p>Không tìm thấy địa điểm phù hợp.</p>
-          </ion-col>
-        }
-      </ion-row>
-    </ion-grid>
-  }
-</ion-content>
+
+    @if (current(); as p) {
+      <section class="st-card box detail">
+        <span class="img big" [style.background-image]="image(p)">{{ p.name }}</span>
+        <div class="line">
+          <h2 class="st-h2">{{ p.name }}</h2>
+          <button type="button" class="st-btn st-btn--outline" aria-label="Yêu thích" (click)="favorite(p)">♡</button>
+        </div>
+        <p><span class="st-pill">{{ label(p) }}</span> ☆ {{ p.ratingCount ? p.ratingAvg : '–' }} · {{ p.ratingCount }} đánh giá</p>
+        <p>Hôm nay: {{ hours(p) }}</p>
+        <p>Giá tham khảo: {{ price(p) }}</p>
+        <p>Cách trung tâm {{ km(p) }} km · thời gian khoảng {{ p.durationMinutes }} phút</p>
+        <button type="button" class="st-btn st-btn--primary st-btn--block" [disabled]="adding()" (click)="addToTrip(p)">+ Thêm vào Ngày 1</button>
+        @if (message()) { <p class="st-muted">{{ message() }}</p> }
+        <a class="st-btn st-btn--soft st-btn--block" [routerLink]="['/places', p.placeId]">Xem chi tiết và đánh giá</a>
+      </section>
+    }
+  </div>
+</div></div>

@@ -1,114 +1,118 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Lộ trình</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/planner">Tạo mới</ion-button>
-      <ion-button routerLink="/home">Trang chủ</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="trips" title="Lộ trình" />
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  @if (loading()) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner></ion-spinner>
+<div class="st-body"><div class="st-container">
+@if (loading()) {
+  <ion-spinner></ion-spinner>
+} @else if (error()) {
+  <p>{{ error() }}</p>
+  <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
+} @else if (trip(); as t) {
+  <header class="head">
+    <div>
+      <p class="st-eyebrow">Lộ trình · {{ dirty().size ? 'Có thay đổi chưa lưu' : 'Đã lưu' }}</p>
+      <h1 class="st-display">{{ t.title }}</h1>
+      <p class="st-muted">{{ t.startDate | date: 'dd/MM' }}–{{ t.endDate | date: 'dd/MM/yyyy' }} · {{ t.travelers }} người · Di chuyển ngày {{ day()?.dayIndex }}: {{ travel() }} phút</p>
     </div>
-  } @else if (error()) {
-    <p>{{ error() }}</p>
-    <ion-button (click)="load()">Thử lại</ion-button>
-  } @else if (trip(); as t) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>{{ t.title }}</ion-card-title>
-        <ion-card-subtitle>
-          {{ t.city }} · {{ t.startDate | date: 'dd/MM/yyyy' }} - {{ t.endDate | date: 'dd/MM/yyyy' }}
-          · {{ t.totalDays }} ngày
-        </ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <div>Số người: {{ t.travelers }}</div>
-        <div>Ngân sách: {{ money(t.budget) }}</div>
-        <div>Chi phí dự kiến: <strong>{{ money(totalCost()) }}</strong></div>
-        @if (overBudget()) {
-          <ion-text color="danger">
-            <p>Chi phí dự kiến vượt ngân sách {{ money(totalCost() - t.budget) }}.</p>
-          </ion-text>
-        }
-                <ion-button fill="outline" [routerLink]="['/trips', t.tripId, 'budget']">
-          Ngân sách
-        </ion-button>
-                <ion-button fill="outline" [routerLink]="['/trips', t.tripId, 'map']">
-          Xem bản đồ
-        </ion-button> 
-      </ion-card-content>
-    </ion-card>
+    <div class="actions">
+      <button type="button" class="st-btn st-btn--outline" (click)="share()">{{ shared() || 'Chia sẻ' }}</button>
+      <button type="button" class="st-btn st-btn--teal" [disabled]="saving() || !dirty().size" (click)="save()">✓ Lưu lộ trình</button>
+    </div>
+  </header>
+  @if (saveError()) { <p class="st-field-error">{{ saveError() }}</p> }
 
-    @if (dirty().size > 0) {
-      <ion-button expand="block" color="secondary" [disabled]="saving()" (click)="save()">
-        @if (saving()) {
-          <ion-spinner name="dots"></ion-spinner>
-        } @else {
-          Lưu thay đổi ({{ dirty().size }} ngày)
+  <div class="layout">
+    <main>
+      <div class="st-segment days">
+        @for (d of days(); track d.dayId; let idx = $index) {
+          <button type="button" [class.is-on]="selected() === idx" (click)="selected.set(idx)">Ngày {{ d.dayIndex }}</button>
         }
-      </ion-button>
-    }
-    @if (saveError()) {
-      <ion-text color="danger"><p>{{ saveError() }}</p></ion-text>
-      <ion-button fill="outline" (click)="load()">Tải lại</ion-button>
-    }
+      </div>
 
-    <div cdkDropListGroup>
-      @for (d of days(); track d.dayId) {
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Ngày {{ d.dayIndex }}</ion-card-title>
-            <ion-card-subtitle>
-              {{ d.date | date: 'dd/MM/yyyy' }} · {{ money(dayCost(d)) }}
-            </ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content>
-            <div
-              class="drop-list"
-              cdkDropList
-              [cdkDropListData]="d.items"
-              (cdkDropListDropped)="drop($event)"
-            >
-              @for (i of d.items; track i.itemId) {
-                <div class="item" cdkDrag>
+      @if (day(); as d) {
+        <div cdkDropList (cdkDropListDropped)="drop($event)">
+          @for (i of d.items; track i.itemId; let idx = $index) {
+            <div cdkDrag>
+              @if (idx === 0 || session(d.items[idx - 1]) !== session(i)) {
+                <p class="st-eyebrow session">{{ session(i) }}</p>
+              }
+              @if (idx && i.distanceKm) {
+                <p class="travel">{{ i.travelMinutes }} phút · {{ i.distanceKm }} km</p>
+              }
+              <div class="st-card item" [class.warn]="problem(i)">
+                <div class="row">
                   <span class="handle" cdkDragHandle>⠿</span>
-                  <div class="time">{{ i.startTime }}</div>
-                  <div class="info">
+                  <span class="num">{{ idx + 1 }}</span>
+                  <div class="grow">
                     <strong>{{ i.placeNameSnapshot }}</strong>
-                    <div class="muted">
-                      {{ sessionText(i) }} · {{ i.durationMinutes }} phút · {{ money(i.estimatedCost) }}
-                    </div>
-                    @if (i.distanceKm > 0) {
-                      <div class="muted">
-                        Di chuyển ~{{ i.travelMinutes }} phút ({{ i.distanceKm }} km)
-                      </div>
-                    }
-                    @for (c of i.conflicts; track c.code) {
-                      <ion-text color="warning"><small>⚠ {{ c.message }}</small></ion-text>
+                    <small>{{ i.startTime }} – {{ end(i) }} · {{ i.estimatedCost ? money(i.estimatedCost) : 'Miễn phí' }}</small>
+                  </div>
+                  <span class="st-pill" [class.st-pill--food]="i.category === 'RESTAURANT'" [class.st-pill--warn]="problem(i)">
+                    {{ problem(i) ? 'Xung đột giờ' : category(i) }}
+                  </span>
+                  <button type="button" class="icon" aria-label="Sửa" (click)="editing.set(editing() === i.itemId ? '' : i.itemId)">✎</button>
+                  <button type="button" class="icon" aria-label="Xóa" (click)="remove(i)">🗑</button>
+                </div>
+                @if (problem(i); as msg) {
+                  <div class="st-alert">
+                    <span class="grow">⚠ {{ msg }}</span>
+                    @if (suggest(i); as time) {
+                      <button type="button" class="st-btn st-btn--soft" (click)="patch(i, { startTime: time })">Dời sang {{ time }}</button>
                     }
                   </div>
-                  <ion-button fill="clear" color="danger" size="small" (click)="removeItem(d, i)">
-                    Xóa
-                  </ion-button>
-                </div>
-              } @empty {
-                <p class="muted">Kéo điểm dừng vào đây.</p>
-              }
+                }
+                @if (editing() === i.itemId) {
+                  <div class="edit">
+                    <label><span class="st-label">Giờ đến</span>
+                      <input type="time" class="st-input" [value]="i.startTime" (change)="patch(i, { startTime: $any($event.target).value })" /></label>
+                    <label><span class="st-label">Số phút</span>
+                      <input type="number" class="st-input" [value]="i.durationMinutes" (change)="patch(i, { durationMinutes: +$any($event.target).value })" /></label>
+                    <label><span class="st-label">Chi phí</span>
+                      <input type="number" class="st-input" [value]="i.estimatedCost" (change)="patch(i, { estimatedCost: +$any($event.target).value })" /></label>
+                  </div>
+                }
+              </div>
             </div>
-          </ion-card-content>
-        </ion-card>
-      } @empty {
-        <p>Chuyến đi chưa có dữ liệu các ngày.</p>
+          }
+        </div>
+
+        <select class="st-input add" (change)="add($any($event.target))">
+          <option value="">+ Thêm điểm dừng</option>
+          @for (p of places(); track p.placeId) { <option [value]="p.placeId">{{ p.name }}</option> }
+        </select>
       }
-    </div>
-  } @else {
-    <div class="ion-text-center ion-padding">
-      <p>Không tìm thấy lộ trình này.</p>
-      <ion-button routerLink="/planner">Tạo lộ trình mới</ion-button>
-    </div>
-  }
-</ion-content>
+    </main>
+
+    <aside>
+      <nav class="st-segment tabs">
+        <a class="is-on">Timeline</a>
+        <a [routerLink]="['/trips', t.tripId, 'map']">Bản đồ</a>
+        <a [routerLink]="['/trips', t.tripId, 'budget']">Ngân sách</a>
+      </nav>
+
+      <section class="st-card box">
+        <p class="st-eyebrow">Chi phí ước tính</p>
+        <p class="total"><b>{{ money(totalCost()) }}</b> <span class="st-muted">/ {{ money(t.budget) }}</span></p>
+        <progress [value]="totalCost()" [max]="t.budget"></progress>
+        <p class="st-muted">{{ totalCost() > t.budget ? 'Vượt' : 'Còn lại' }} {{ money(abs(t.budget - totalCost())) }}. Ngày {{ day()?.dayIndex }}: {{ money(dayCost()) }}.</p>
+        <a class="st-btn st-btn--soft st-btn--block" [routerLink]="['/trips', t.tripId, 'budget']">Xem ngân sách chi tiết</a>
+      </section>
+
+      <section class="st-card box">
+        <p class="st-eyebrow">Kiểm tra lộ trình</p>
+        <p>{{ farCount() ? '⚠ ' + farCount() + ' chặng xa hơn 10 km' : '✓ Khoảng cách các điểm hợp lý' }}</p>
+        <p>{{ totalCost() > t.budget ? '⚠ Vượt ngân sách' : '✓ Không vượt ngân sách' }}</p>
+        <p>{{ conflictCount() ? '⚠ ' + conflictCount() + ' xung đột giờ cần xử lý' : '✓ Không xung đột giờ' }}</p>
+      </section>
+
+      @if (day(); as d) {
+        <section class="st-card box">
+          <p class="st-eyebrow">Ghi chú ngày {{ d.dayIndex }}</p>
+          <textarea class="st-input note" [value]="d.notes ?? ''" (change)="setNote($any($event.target).value)"></textarea>
+        </section>
+      }
+    </aside>
+  </div>
+} @else {
+  <p>Không tìm thấy lộ trình này.</p>
+}
+</div></div>

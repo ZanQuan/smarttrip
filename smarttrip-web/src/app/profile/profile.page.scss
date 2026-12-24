@@ -1,15 +1,23 @@
-.split { display: grid; grid-template-columns: 1fr; min-height: 100%; }
-aside { background: #0b6e78; color: #fff; padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; }
-.logo { font-size: 20px; font-weight: 700; }
-aside h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; max-width: 420px; }
-ul { display: none; padding-left: 20px; line-height: 1.8; max-width: 420px; }
-main { background: var(--st-surface); display: flex; align-items: center; justify-content: center; padding: 24px; }
-.auth-card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
-h1 { margin: 0; font-size: 26px; font-weight: 800; }
-form { display: flex; flex-direction: column; gap: 16px; }
+:host { display: flex; flex-direction: column; height: 100%; }
+.st-container { padding-top: 28px; padding-bottom: 32px; }
+.st-display { font-size: 28px; margin-bottom: 18px; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.menu { display: flex; flex-direction: column; padding: 8px; }
+.menu button, .menu a { padding: 11px 12px; border-radius: 10px; background: none; text-align: left; text-decoration: none; font: 500 13px var(--ion-font-family); color: var(--st-ink); cursor: pointer; }
+.menu button:hover, .menu a:hover { background: var(--st-teal-light); }
+.menu .danger { color: var(--st-error); }
+.box { padding: 18px; margin-bottom: 14px; }
+.avatar-row { display: flex; align-items: center; gap: 16px; margin: 14px 0; }
+.avatar { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--st-teal-light) center / cover; color: var(--st-teal-dark); font-size: 20px; font-weight: 700; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.links { display: flex; gap: 16px; margin-top: 12px; }
+.links button { padding: 0; background: none; color: var(--st-teal-dark); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gap { margin-top: 14px; }
+.check { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 13px; }
+.check input { width: 18px; height: 18px; accent-color: var(--st-teal); }
+.foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
 
-@media (min-width: 900px) {
-  .split { grid-template-columns: 1fr 1fr; }
-  aside { padding: 48px; }
-  ul { display: block; }
+@media (max-width: 800px) {
+  .layout, .two { grid-template-columns: 1fr; }
 }

@@ -10,6 +10,7 @@ export interface TripDay {
   dayIndex: number;
   date: string;
   version: number;
+  notes?: string;
   items: TripItem[];
 }
 
@@ -39,6 +40,7 @@ export class TripViewService {
         tx.update(refs[i], {
           items: d.items.map((item, idx) => ({ ...item, orderIndex: idx })),
           version: d.version + 1,
+          notes: d.notes ?? '',
           updatedAt: serverTimestamp(),
         });
       });

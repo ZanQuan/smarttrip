@@ -1,74 +1,83 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Tài khoản</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/home">Trang chủ</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="profile" title="Tài khoản" />
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  @if (user$ | async; as u) {
-    <div class="avatar">{{ initial(u.displayName, u.email) }}</div>
-    <h2 class="name">{{ u.displayName || 'Chưa đặt tên' }}</h2>
+<div class="st-body"><div class="st-container">
+  <p class="st-eyebrow">Tài khoản</p>
+  <h1 class="st-display">Cài đặt cá nhân</h1>
 
-    <ion-list lines="full">
-      <ion-item>
-        <ion-label>
-          <h3>Email</h3>
-          <p>{{ u.email }}</p>
-        </ion-label>
-      </ion-item>
-      <ion-item>
-        <ion-label>
-          <h3>Trạng thái email</h3>
-          <p>{{ u.emailVerified ? 'Đã xác minh' : 'Chưa xác minh' }}</p>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+  <div class="layout">
+    <aside class="st-card menu">
+      <button type="button" (click)="go(info)">Hồ sơ</button>
+      <button type="button" (click)="go(prefs)">Sở thích du lịch</button>
+      <a routerLink="/places">Địa điểm yêu thích ({{ favorites() }})</a>
+      <button type="button" (click)="go(ui)">Ngôn ngữ &amp; giao diện</button>
+      <button type="button" (click)="go(notify)">Thông báo</button>
+      <button type="button" class="danger" (click)="logout()">Đăng xuất</button>
+    </aside>
 
-    @if (!u.emailVerified) {
-      <ion-button expand="block" fill="clear" (click)="resend()">Gửi lại email xác minh</ion-button>
-    }
+    <main>
+      <section class="st-card box" #info>
+        <h2 class="st-h3">Thông tin cá nhân</h2>
+        <div class="avatar-row">
+          <span class="avatar" [style.background-image]="avatar() ? 'url(' + avatar() + ')' : null">{{ avatar() ? '' : initials() }}</span>
+          <div>
+            <label class="st-btn st-btn--outline">Đổi ảnh đại diện
+              <input type="file" accept="image/png,image/jpeg" hidden (change)="pickAvatar($any($event.target))" />
+            </label>
+            <p class="st-muted">JPG hoặc PNG, tối đa 2 MB</p>
+          </div>
+        </div>
+        <div class="two">
+          <label><span class="st-label">Họ và tên</span>
+            <input class="st-input" [value]="name()" (input)="name.set($any($event.target).value)" /></label>
+          <label><span class="st-label">Email</span>
+            <input class="st-input" [value]="email()" readonly /></label>
+        </div>
+        <div class="links">
+          @if (!verified()) { <button type="button" (click)="resend()">Gửi lại email xác minh</button> }
+          <button type="button" (click)="changePassword()">Đổi mật khẩu</button>
+        </div>
+      </section>
 
-    @if (loaded()) {
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <ion-list lines="full">
-          <ion-item>
-            <ion-input label="Tên hiển thị" labelPlacement="stacked" formControlName="displayName">
-            </ion-input>
-          </ion-item>
-          <ion-item>
-            <ion-select label="Sở thích" formControlName="defaultPreferences" [multiple]="true">
-              @for (o of options; track o.value) {
-                <ion-select-option [value]="o.value">{{ o.label }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-select label="Giao diện" formControlName="theme">
-              <ion-select-option value="system">Theo máy</ion-select-option>
-              <ion-select-option value="light">Sáng</ion-select-option>
-              <ion-select-option value="dark">Tối</ion-select-option>
-            </ion-select>
-          </ion-item>
-        </ion-list>
-        <ion-button expand="block" type="submit" [disabled]="saving()">Lưu thay đổi</ion-button>
-      </form>
-    }
+      <section class="st-card box" #prefs>
+        <h2 class="st-h3">Sở thích du lịch mặc định</h2>
+        <p class="st-muted">Dùng làm lựa chọn có sẵn mỗi khi bạn tạo lộ trình mới.</p>
+        <div class="chips">
+          @for (o of options; track o.value) {
+            <button type="button" class="st-chip" [class.is-on]="selected().includes(o.value)" (click)="toggle(o.value)">{{ o.label }}</button>
+          }
+        </div>
+      </section>
 
-    <p class="ion-text-center">{{ message() }}</p>
+      <div class="two">
+        <section class="st-card box" #ui>
+          <h2 class="st-h3">Ngôn ngữ &amp; giao diện</h2>
+          <label><span class="st-label">Ngôn ngữ</span>
+            <select class="st-input" (change)="setLang($any($event.target).value)">
+              <option value="vi" [selected]="lang === 'vi'">Tiếng Việt</option>
+              <option value="en" [selected]="lang === 'en'">English</option>
+            </select></label>
+          <p class="st-label gap">Chế độ hiển thị</p>
+          <div class="st-segment">
+            <button type="button" [class.is-on]="mode() !== 'dark'" (click)="setMode('light')">☀ Sáng</button>
+            <button type="button" [class.is-on]="mode() === 'dark'" (click)="setMode('dark')">☾ Tối</button>
+          </div>
+        </section>
 
-    <ion-button expand="block" fill="outline" (click)="changePassword(u.email!)">
-      Đổi mật khẩu
-    </ion-button>
+        <section class="st-card box" #notify>
+          <h2 class="st-h3">Thông báo</h2>
+          @for (n of notices; track n.key) {
+            <label class="check">{{ n.label }}
+              <input type="checkbox" [checked]="settings()[n.key]" (change)="setNotice(n.key, $any($event.target).checked)" />
+            </label>
+          }
+        </section>
+      </div>
 
-    <ion-button expand="block" color="danger" [disabled]="loggingOut()" (click)="logout()">
-      @if (loggingOut()) {
-        <ion-spinner name="dots"></ion-spinner>
-      } @else {
-        Đăng xuất
-      }
-    </ion-button>
-  }
-</ion-content>
+      <div class="foot">
+        @if (message()) { <span class="st-muted">{{ message() }}</span> }
+        <button type="button" class="st-btn st-btn--outline" (click)="load()">Hủy</button>
+        <button type="button" class="st-btn st-btn--teal" [disabled]="saving()" (click)="save()">Lưu thay đổi</button>
+      </div>
+    </main>
+  </div>
+</div></div>

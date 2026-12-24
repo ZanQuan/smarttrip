@@ -1,8 +1,11 @@
+import { latestTripGuard } from './guards/latest-trip.guard';
 import type { Routes } from '@angular/router';
 
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
+  { path: 'map', canActivate: [latestTripGuard('map')], children: [] },
+  { path: 'budget', canActivate: [latestTripGuard('budget')], children: [] },
   {
     path: 'home',
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),

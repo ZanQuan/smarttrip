@@ -1,216 +1,146 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Ngân sách</ion-title>
-    <ion-buttons slot="end">
-      <ion-button [routerLink]="['/trips', tripId]">Quay lại</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="budget" title="Ngân sách" />
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  @if (loading()) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner></ion-spinner>
+<div class="st-body"><div class="st-container">
+@if (loading()) {
+  <ion-spinner></ion-spinner>
+} @else if (error()) {
+  <p>{{ error() }}</p>
+  <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
+} @else if (trip(); as t) {
+  <header class="head">
+    <div>
+      <p class="st-eyebrow">{{ t.title }} · {{ t.travelers }} người</p>
+      <h1 class="st-display">Ngân sách &amp; chi tiêu</h1>
     </div>
-  } @else if (error()) {
-    <p>{{ error() }}</p>
-    <ion-button (click)="load()">Thử lại</ion-button>
-  } @else if (trip(); as t) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>{{ t.title }}</ion-card-title>
-        <ion-card-subtitle>Ngân sách {{ money(t.budget) }}</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-progress-bar [value]="barValue()" [color]="level()"></ion-progress-bar>
-        <p>
-          Đã chi <strong>{{ money(spent()) }}</strong> ({{ percent() }}%)
-          · Dự kiến {{ money(t.totalEstimatedCost) }}
-        </p>
-        @if (level() === 'danger') {
-          <ion-text color="danger">
-            <p>Vượt ngân sách {{ money(spent() - t.budget) }}.</p>
-          </ion-text>
-        } @else if (level() === 'warning') {
-          <ion-text color="warning"><p>Đã dùng từ 80% ngân sách.</p></ion-text>
-        }
-      </ion-card-content>
-    </ion-card>
+    <nav class="st-segment tabs">
+      <a [routerLink]="['/trips', tripId]">Timeline</a>
+      <a [routerLink]="['/trips', tripId, 'map']">Bản đồ</a>
+      <a class="is-on">Ngân sách</a>
+    </nav>
+  </header>
 
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Thêm khoản chi</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <div class="form">
-          <ion-input
-            label="Khoản chi"
-            labelPlacement="floating"
-            fill="outline"
-            [value]="title()"
-            (ionInput)="onTitle($event)"
-          ></ion-input>
-          <ion-input
-            label="Số tiền (đồng)"
-            labelPlacement="floating"
-            fill="outline"
-            inputmode="numeric"
-            [value]="amount()"
-            (ionInput)="onAmount($event)"
-          ></ion-input>
-          <ion-select
-            label="Loại"
-            labelPlacement="floating"
-            fill="outline"
-            [value]="category()"
-            (ionChange)="onCategory($event)"
-          >
-            @for (c of categories; track c.value) {
-              <ion-select-option [value]="c.value">{{ c.label }}</ion-select-option>
-            }
-          </ion-select>
-          <ion-select
-            label="Người trả"
-            labelPlacement="floating"
-            fill="outline"
-            [value]="paidBy()"
-            (ionChange)="onPaidBy($event)"
-          >
-            @for (p of participants(); track p.participantId) {
-              <ion-select-option [value]="p.participantId">{{ p.name }}</ion-select-option>
-            }
-          </ion-select>
-          <ion-select
-            label="Chia cho"
-            labelPlacement="floating"
-            fill="outline"
-            [multiple]="true"
-            [value]="splitAmong()"
-            (ionChange)="onSplit($event)"
-          >
-            @for (p of participants(); track p.participantId) {
-              <ion-select-option [value]="p.participantId">{{ p.name }}</ion-select-option>
-            }
-          </ion-select>
-
-          @if (formError()) {
-            <ion-text color="danger"><small>{{ formError() }}</small></ion-text>
-          }
-          <ion-button expand="block" [disabled]="saving()" (click)="submit()">
-            @if (saving()) {
-              <ion-spinner name="dots"></ion-spinner>
-            } @else {
-              Thêm khoản chi
-            }
-          </ion-button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Các khoản chi ({{ expenses().length }})</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        @for (e of expenses(); track e.expenseId) {
-          <div class="row">
-            <div class="grow">
-              <strong>{{ e.title }}</strong>
-              <div class="muted">
-                {{ categoryText(e.category) }} · {{ nameOf(e.paidBy) }} trả
-                · chia {{ e.splitAmong.length }} người
-              </div>
-            </div>
-            <div>{{ money(e.amountVnd) }}</div>
-            <ion-button fill="clear" color="danger" size="small" (click)="removeExpense(e)">
-              Xóa
-            </ion-button>
-          </div>
-        } @empty {
-          <p class="muted">Chưa có khoản chi nào.</p>
-        }
-      </ion-card-content>
-    </ion-card>
-
-    @if (byCategory().length > 0) {
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Chi theo loại</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          @for (c of byCategory(); track c.label) {
-            <div class="cat">
-              <div class="row">
-                <span class="grow">{{ c.label }}</span>
-                <span>{{ money(c.amount) }}</span>
-              </div>
-              <ion-progress-bar [value]="c.share" color="primary"></ion-progress-bar>
-            </div>
-          }
-        </ion-card-content>
-      </ion-card>
-    }
-
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Chia tiền nhóm</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        @for (b of balanceList(); track b.name) {
-          <div class="row">
-            <span class="grow">{{ b.name }}</span>
-            @if (b.amount > 0) {
-              <span class="pos">được nhận lại {{ money(b.amount) }}</span>
-            } @else if (b.amount < 0) {
-              <span class="neg">còn nợ {{ money(-b.amount) }}</span>
-            } @else {
-              <span class="muted">đã cân bằng</span>
-            }
-          </div>
-        }
-
-        <h3>Cần thanh toán</h3>
-        @for (t of transfers(); track $index) {
-          <p>
-            <strong>{{ t.from }}</strong> trả <strong>{{ t.to }}</strong> {{ money(t.amount) }}
-          </p>
-        } @empty {
-          <p class="muted">Không ai nợ ai.</p>
-        }
-      </ion-card-content>
-    </ion-card>
-
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Người đi cùng</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        @for (p of participants(); track p.participantId) {
-          <div class="row">
-            <span class="grow">{{ p.name }}</span>
-            @if (!p.uid) {
-              <ion-button fill="clear" color="danger" size="small" (click)="removePerson(p)">
-                Xóa
-              </ion-button>
-            }
-          </div>
-        }
-        <div class="row">
-          <ion-input
-            class="grow"
-            placeholder="Tên người đi cùng"
-            fill="outline"
-            [value]="newPerson()"
-            (ionInput)="onNewPerson($event)"
-          ></ion-input>
-          <ion-button (click)="addPerson()">Thêm</ion-button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  } @else {
-    <div class="ion-text-center ion-padding">
-      <p>Không tìm thấy chuyến đi này.</p>
-      <ion-button routerLink="/trips">Về danh sách lộ trình</ion-button>
-    </div>
+  @if (alertsOn() && t.totalEstimatedCost > t.budget) {
+    <div class="st-alert">⚠ Chi phí dự kiến vượt ngân sách {{ money(t.totalEstimatedCost - t.budget) }}.</div>
   }
-</ion-content>
+  @if (alertsOn() && spent() > t.budget) {
+    <div class="st-alert">⚠ Đã chi vượt ngân sách {{ money(spent() - t.budget) }}.</div>
+  }
+
+  <div class="stats">
+    <div class="st-card stat">
+      <span class="st-muted">Ngân sách ban đầu</span><b>{{ money(t.budget) }}</b>
+    </div>
+    <div class="st-card stat">
+      <span class="st-muted">Chi phí dự kiến</span><b>{{ money(t.totalEstimatedCost) }}</b>
+      <i class="bar"><i [style.width.%]="pct(t.totalEstimatedCost, t.budget)"></i></i>
+    </div>
+    <div class="st-card stat">
+      <span class="st-muted">Đã chi thực tế</span><b>{{ money(spent()) }}</b>
+      <i class="bar"><i [style.width.%]="pct(spent(), t.budget)"></i></i>
+    </div>
+    <div class="st-card stat">
+      <span class="st-muted">Còn lại so với ngân sách</span>
+      <b [class]="t.budget >= spent() ? 'pos' : 'neg'">{{ money(t.budget - spent()) }}</b>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="st-card box">
+      <h2 class="st-h3">Theo hạng mục</h2>
+      <div class="chart">
+        <div class="donut" [style.background]="donut()">
+          <div><small>Dự kiến</small><b>{{ million(plannedTotal()) }}</b></div>
+        </div>
+        <table>
+          <tr><th>Hạng mục</th><th>Dự kiến</th><th>Thực tế</th><th>Đã dùng</th></tr>
+          @for (r of rows(); track r.value) {
+            <tr>
+              <td><span class="dot" [style.background]="r.color"></span>{{ r.label }}</td>
+              <td>{{ num(r.planned) }}</td>
+              <td>{{ num(r.actual) }}</td>
+              <td>{{ r.planned ? pct(r.actual, r.planned) + '%' : '–' }}</td>
+            </tr>
+          }
+        </table>
+      </div>
+
+      <p class="st-eyebrow add-title">Thêm khoản chi</p>
+      <div class="add">
+        <label><span class="st-label">Hạng mục</span>
+          <select class="st-input" (change)="category.set($any($event.target).value)">
+            @for (c of categories; track c.value) {
+              <option [value]="c.value" [selected]="c.value === category()">{{ c.label }}</option>
+            }
+          </select>
+        </label>
+        <label><span class="st-label">Số tiền (VND)</span>
+          <input class="st-input" inputmode="numeric" placeholder="350.000"
+            [value]="amount()" (input)="amount.set($any($event.target).value)" />
+        </label>
+        <label><span class="st-label">Người chi</span>
+          <select class="st-input" (change)="paidBy.set($any($event.target).value)">
+            @for (p of participants(); track p.participantId) {
+              <option [value]="p.participantId" [selected]="p.participantId === paidBy()">{{ p.name }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="st-btn st-btn--teal" [disabled]="saving()" (click)="submit()">Thêm</button>
+      </div>
+      @if (formError()) { <p class="st-field-error">{{ formError() }}</p> }
+
+      <details>
+        <summary>Các khoản chi ({{ expenses().length }})</summary>
+        @for (e of expenses(); track e.expenseId) {
+          <div class="line">
+            <span>{{ e.title }} · {{ nameOf(e.paidBy) }}</span>
+            <b>{{ money(e.amountVnd) }}</b>
+            <button type="button" class="link" (click)="removeExpense(e)">Xóa</button>
+          </div>
+        }
+      </details>
+    </section>
+
+    <section class="st-card box">
+      <div class="line">
+        <h2 class="st-h3">Chia tiền theo đầu người</h2>
+        <span class="st-pill">{{ participants().length }} người</span>
+      </div>
+      <p class="st-muted">Mỗi người chịu {{ money(perHead()) }} trên tổng thực tế {{ money(spent()) }}.</p>
+      <table>
+        <tr><th>Thành viên</th><th>Đã chi</th><th>Chênh lệch</th></tr>
+        @for (m of members(); track m.id) {
+          <tr>
+            <td>{{ m.name }}</td>
+            <td>{{ num(m.paid) }}</td>
+            <td [class]="m.diff < 0 ? 'neg' : 'pos'">{{ m.diff > 0 ? '+' : '' }}{{ num(m.diff) }}</td>
+          </tr>
+        }
+      </table>
+
+      <p class="st-eyebrow add-title">Ai trả ai</p>
+      @for (x of transfers(); track $index) {
+        <div class="line"><span>{{ x.from }} → {{ x.to }}</span><b>{{ money(x.amount) }}</b></div>
+      } @empty {
+        <p class="st-muted">Không ai nợ ai.</p>
+      }
+
+      <details>
+        <summary>Người đi cùng</summary>
+        @for (p of participants(); track p.participantId) {
+          <div class="line">
+            <span>{{ p.name }}</span>
+            @if (!p.uid) { <button type="button" class="link" (click)="removePerson(p)">Xóa</button> }
+          </div>
+        }
+        <div class="line">
+          <input class="st-input" placeholder="Tên người đi cùng"
+            [value]="newPerson()" (input)="newPerson.set($any($event.target).value)" />
+          <button type="button" class="st-btn st-btn--soft" (click)="addPerson()">Thêm</button>
+        </div>
+      </details>
+    </section>
+  </div>
+} @else {
+  <p>Không tìm thấy chuyến đi này.</p>
+}
+</div></div>

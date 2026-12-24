@@ -42,10 +42,28 @@ export class HomePage {
   season = signal('Mùa đông');
   query = signal('');
 
+  shownSamples = computed(() => {
+    const season = this.season();
+    if (season === 'Theo khu vực') return this.samples.filter((s) => s.title.includes(this.city()));
+    const cities = season === 'Mùa đông' ? ['Đà Lạt', 'Phú Quốc'] : ['Đà Nẵng', 'Phú Quốc'];
+    return this.samples.filter((s) => cities.some((c) => s.title.includes(c)));
+  });
+
   firstName = computed(() => {
     const name = (this.user()?.displayName ?? '').trim();
     return name ? name.split(/\s+/).pop()! : 'bạn';
   });
+
+  openCity(name: string): void {
+    if (name === 'Đà Lạt') return void this.router.navigateByUrl('/places');
+    this.city.set(name);
+    this.season.set('Theo khu vực');
+  }
+
+  openSample(title: string): void {
+    if (title.includes('Đà Lạt')) return void this.router.navigateByUrl('/planner');
+    alert('Khu vực này chưa có dữ liệu, hiện mới hỗ trợ Đà Lạt.');
+  }
 
   search(ev: Event): void {
     ev.preventDefault();

@@ -1,6 +1,13 @@
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 8px;
+:host { display: flex; flex-direction: column; height: 100%; }
+.st-container { padding-top: 24px; padding-bottom: 32px; }
+.st-display { margin-bottom: 20px; }
+.new { margin-bottom: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.box { padding: 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.danger { color: var(--st-error); }
+
+@media (max-width: 767px) {
+  .st-container { padding: 16px; }
+  .st-display { display: none; }
 }

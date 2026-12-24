@@ -107,7 +107,7 @@ export class TripService {
     const snap = await getDocs(query(
       collection(this.db, 'trips'), where('ownerId', '==', this.user.uid)));
     return snap.docs.map((d) => d.data() as Trip)
-      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+      .sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
   }
 
   async get(tripId: string): Promise<Trip | null> {
