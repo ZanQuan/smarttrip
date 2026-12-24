@@ -12,24 +12,42 @@ service cloud.firestore {
       allow read: if resource.data.status == 'ACTIVE';
     }
     match /trips/{tripId} {
-  allow read, delete: if request.auth != null
-    && resource.data.ownerId == request.auth.uid;
-  allow create: if request.auth != null
-    && request.resource.data.ownerId == request.auth.uid
-    && request.resource.data.budget >= 0
-    && request.resource.data.travelers >= 1;
-  allow update: if request.auth != null
-    && resource.data.ownerId == request.auth.uid
-    && request.resource.data.ownerId == resource.data.ownerId
-    && request.resource.data.budget >= 0
-    && request.resource.data.travelers >= 1;
+      allow read: if resource.data.isPublic == true
+        || (request.auth != null && resource.data.ownerId == request.auth.uid);
+      allow delete: if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.budget >= 0
+        && request.resource.data.travelers >= 1;
+      allow update: if request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.budget >= 0
+        && request.resource.data.travelers >= 1;
+      // người sao chép chỉ được tăng cloneCount thêm 1
+      allow update: if request.auth != null && resource.data.isPublic == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cloneCount'])
+        && request.resource.data.cloneCount == resource.data.get('cloneCount', 0) + 1;
 
-  match /days/{dayId} {
-    allow read, delete: if request.auth != null
-      && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
-    allow create, update: if request.auth != null
-      && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
-  }
-}
+      match /expenses/{expenseId} {
+        allow read, delete: if request.auth != null
+          && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
+        allow create, update: if request.auth != null
+          && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid
+          && request.resource.data.amount is int
+          && request.resource.data.amount > 0;
+      }
+
+      match /days/{dayId} {
+        allow read: if get(/databases/$(database)/documents/trips/$(tripId)).data.isPublic == true
+          || (request.auth != null
+          && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid);
+        allow delete: if request.auth != null
+          && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
+        allow create, update: if request.auth != null
+          && getAfter(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
+      }
+    }
   }
 }

@@ -113,11 +113,12 @@ export class TripService {
     return updateDoc(doc(this.db, 'trips', tripId), { ...data, updatedAt: serverTimestamp() });
   }
 
-  async remove(tripId: string) {
+    async remove(tripId: string) {
     const ref = doc(this.db, 'trips', tripId);
     const days = await getDocs(collection(ref, 'days'));
+    const expenses = await getDocs(collection(ref, 'expenses'));
     const batch = writeBatch(this.db);
-    days.forEach((d) => batch.delete(d.ref));
+    [...days.docs, ...expenses.docs].forEach((d) => batch.delete(d.ref));
     batch.delete(ref);
     await batch.commit();
   }
