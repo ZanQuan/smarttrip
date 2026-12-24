@@ -27,7 +27,7 @@ export class BudgetService {
     const tripRef = doc(this.db, 'trips', tripId);
     const ref = doc(collection(tripRef, 'expenses'));
     await runTransaction(this.db, async (tx) => {
-      tx.set(ref, { ...input, id: ref.id, expenseId: ref.id, createdAt: serverTimestamp() });
+      tx.set(ref, { ...input, amount: input.amountVnd, id: ref.id, expenseId: ref.id, createdAt: serverTimestamp() });
       tx.update(tripRef, {
         totalActualCost: increment(input.amountVnd), updatedAt: serverTimestamp(),
       });

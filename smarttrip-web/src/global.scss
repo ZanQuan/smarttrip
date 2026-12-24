@@ -16,7 +16,8 @@
 
 /* Bản thiết kế chỉ có giao diện sáng nên tạm tắt dark mode theo hệ thống */
 /* @import '@ionic/angular/css/palettes/dark.system.css'; */
-@import "leaflet/dist/leaflet.css";
+@import '@ionic/angular/css/palettes/dark.class.css';
+@import 'leaflet/dist/leaflet.css';
 
 /* ===== SmartTrip UI Kit ===== */
 body {
@@ -316,4 +317,11 @@ body {
   .st-display {
     font-size: 26px;
   }
+}
+html.ion-palette-dark {
+  --st-ink: #e8eef0; --st-gray: #9fb0b6; --st-sand: #11181b;
+  --st-border: #2c393e; --st-teal-light: #1f3035; --st-teal-dark: #8fc7d0;
+  .st-card, .st-input, .st-chip:not(.is-on), .st-btn--outline, .topnav, .mobilebar, .tabbar,
+  .st-segment .is-on, .donut div, .legend { background-color: #1a2327 !important; color: var(--st-ink); }
+  .item.warn { background-color: #33290f !important; }
 }

@@ -1,3 +1,5 @@
+import { Auth } from '@angular/fire/auth';
+import { AuthService } from '../services/auth.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -31,6 +33,15 @@ export class PlannerPage {
   private trips = inject(TripService);
   private weather = inject(WeatherService);
   private router = inject(Router);
+  private auth = inject(AuthService);
+  private fireAuth = inject(Auth);
+
+  private async loadPreferences(): Promise<void> {
+    await this.fireAuth.authStateReady();
+    if (!this.fireAuth.currentUser) return;
+    const p = await this.auth.getProfile();
+    if (!this.selected().length) this.selected.set(p?.['defaultPreferences'] ?? []);
+  }
 
   // Các giá trị này khớp với tags trong dữ liệu địa điểm
   readonly options: Option[] = [
@@ -107,6 +118,7 @@ export class PlannerPage {
 
   constructor() {
     // Tọa độ trung tâm Đà Lạt
+    void this.loadPreferences();
     void this.weather.forecast(11.9404, 108.4583).then((f) => this.forecast.set(f));
   }
 
@@ -121,7 +133,7 @@ export class PlannerPage {
   onBudget(ev: Event): void {
     const input = ev.target as HTMLInputElement;
     const negative = input.value.trim().startsWith('-');
-    const digits = input.value.replace(/\D/g, '');
+    const digits = input.value.replace(/\D/g, '').slice(0, 9);
     const n = digits ? Number(digits) : 0;
     this.budget.set(negative ? -n : n);
     input.value = this.budgetText();

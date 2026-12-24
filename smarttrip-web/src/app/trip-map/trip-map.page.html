@@ -1,48 +1,86 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Bản đồ lộ trình</ion-title>
-    <ion-buttons slot="end">
-      <ion-button [routerLink]="['/trips', tripId]">Quay lại</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="map" title="Bản đồ" />
 
-<ion-content [fullscreen]="true">
-  <div class="chips">
-    @for (d of days(); track d.dayId; let idx = $index) {
-      <ion-chip color="primary" [outline]="selected() !== idx" (click)="selectDay(idx)">
-        <ion-label>Ngày {{ d.dayIndex }}</ion-label>
-      </ion-chip>
-    }
-  </div>
-
-  @if (loading()) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner></ion-spinner>
+<div class="st-body"><div class="st-container">
+  <header class="head">
+    <div>
+      <p class="st-eyebrow">{{ trip()?.title }}</p>
+      <h1 class="st-display">Bản đồ &amp; điều hướng</h1>
     </div>
-  }
+    <nav class="st-segment tabs">
+      <a [routerLink]="['/trips', tripId]">Timeline</a>
+      <a class="is-on">Bản đồ</a>
+      <a [routerLink]="['/trips', tripId, 'budget']">Ngân sách</a>
+    </nav>
+  </header>
+
+  @if (loading()) { <ion-spinner></ion-spinner> }
   @if (error()) {
-    <div class="ion-padding">
-      <ion-text color="danger"><p>{{ error() }}</p></ion-text>
-      <ion-button (click)="load()">Thử lại</ion-button>
-    </div>
+    <p class="st-field-error">{{ error() }}</p>
+    <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
   }
 
-  <div #mapEl class="map"></div>
+  <div class="layout">
+    <aside>
+      <div class="st-segment">
+        @for (d of days(); track d.dayId; let idx = $index) {
+          <button type="button" [class.is-on]="selected() === idx" (click)="selectDay(idx)">
+            Ngày {{ d.dayIndex }}
+          </button>
+        }
+      </div>
 
-  @if (selectedDay(); as day) {
-    <div class="stops ion-padding">
-      @for (i of day.items; track i.itemId; let idx = $index) {
-        <div class="stop">
-          <span class="num">{{ idx + 1 }}</span>
-          <div>
-            <strong>{{ i.placeNameSnapshot }}</strong>
-            <div class="muted">{{ i.startTime }} · {{ i.durationMinutes }} phút</div>
+      <div class="st-card list">
+        @for (i of items(); track i.itemId; let idx = $index) {
+          <button type="button" class="stop" [class.is-on]="stop() === idx" (click)="selectStop(idx)">
+            <span class="num">{{ idx + 1 }}</span>
+            <span><strong>{{ i.placeNameSnapshot }}</strong><small>{{ i.startTime }}</small></span>
+          </button>
+        } @empty {
+          <p class="st-muted">Ngày này chưa có điểm dừng.</p>
+        }
+      </div>
+
+      @if (current()) {
+        <div class="st-card near">
+          <p class="st-eyebrow">Xem lân cận điểm {{ stop() + 1 }}</p>
+          <div class="chips">
+            @for (k of kinds; track k.value) {
+              <button type="button" class="st-chip" [class.is-on]="kind() === k.value"
+                (click)="selectKind(k.value)">{{ k.label }}</button>
+            }
+          </div>
+          @for (n of nearby(); track n.place.placeId) {
+            <div class="line">
+              <span>{{ n.place.name }}</span><span class="st-muted">{{ meters(n.km) }}</span>
+            </div>
+          } @empty {
+            <p class="st-muted">Không có địa điểm phù hợp.</p>
+          }
+        </div>
+      }
+    </aside>
+
+    <div class="map-wrap">
+      <div #mapEl class="map"></div>
+      <div class="legend"><span class="dot"></span>Điểm dừng <span class="dot near-dot"></span>Lân cận</div>
+
+      @if (current(); as c) {
+        <div class="st-card info">
+          <div class="line">
+            <h2 class="st-h3">{{ c.placeNameSnapshot }}</h2>
+            <span class="st-pill">{{ categoryText(c.category) }}</span>
+          </div>
+          <p class="st-muted">{{ detail() }}</p>
+          @if (stop() > 0) {
+            <p>Từ điểm {{ stop() }}: {{ c.distanceKm.toFixed(1) }} km · {{ c.travelMinutes }} phút</p>
+          }
+          <div class="actions">
+            <a class="st-btn st-btn--teal" target="_blank" rel="noopener"
+              [href]="'https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lng">Chỉ đường</a>
+            <a class="st-btn st-btn--outline" [routerLink]="['/trips', tripId]">Về Timeline</a>
           </div>
         </div>
-      } @empty {
-        <p class="muted">Ngày này chưa có điểm dừng.</p>
       }
     </div>
-  }
-</ion-content>
+  </div>
+</div></div>

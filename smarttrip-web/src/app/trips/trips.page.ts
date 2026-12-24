@@ -1,13 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton,
-  IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonSpinner,
-} from '@ionic/angular';
+import { IonSpinner } from '@ionic/angular';
 
 import type { Trip, TripStatus } from '../models/trip.model';
 import { TripService } from '../services/trip.service';
+import { NavComponent } from '../shared/nav.component';
 
 const STATUS_LABEL: Record<TripStatus, string> = {
   DRAFT: 'Bản nháp',
@@ -19,10 +17,7 @@ const STATUS_LABEL: Record<TripStatus, string> = {
   selector: 'app-trips',
   templateUrl: 'trips.page.html',
   styleUrls: ['trips.page.scss'],
-  imports: [
-    DatePipe, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton,
-    IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonSpinner,
-  ],
+  imports: [NavComponent, DatePipe, RouterLink, IonSpinner],
 })
 export class TripsPage {
   private tripService = inject(TripService);

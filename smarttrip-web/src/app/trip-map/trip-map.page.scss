@@ -1,36 +1,35 @@
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 8px 12px 0;
-}
+:host { display: flex; flex-direction: column; height: 100%; }
+.st-container { padding-top: 28px; padding-bottom: 32px; }
+.head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.st-display { font-size: 28px; }
+.tabs { min-width: 320px; }
+.tabs a { flex: 1; text-align: center; padding: 11px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--st-teal-dark); text-decoration: none; }
+.tabs a.is-on { background: #fff; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+.list, .near { margin-top: 12px; padding: 10px; }
+.stop { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; background: none; border-radius: 10px; text-align: left; }
+.stop.is-on { background: var(--st-teal-light); }
+.stop strong, .stop small { display: block; font-size: 13px; }
+.stop small { color: var(--st-gray); }
+.num { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--st-teal); color: #fff; font-size: 12px; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; }
+.map-wrap { position: relative; isolation: isolate; }
+.map { height: 600px; border-radius: 16px; }
+.legend { position: absolute; top: 12px; right: 12px; z-index: 1000; padding: 8px 12px; background: #fff; border-radius: 10px; font-size: 12px; }
+.dot { display: inline-block; width: 9px; height: 9px; margin: 0 5px 0 8px; border-radius: 50%; background: var(--st-teal); }
+.near-dot { background: #b4532c; }
+.info { position: absolute; left: 16px; bottom: 24px; z-index: 1000; width: 300px; padding: 14px; font-size: 13px; }
+.actions { display: flex; gap: 8px; }
+.actions .st-btn { flex: 1; }
+::ng-deep .map .num-marker span { background: var(--st-teal); }
 
-.map {
-  width: 100%;
-  height: 55vh;
+@media (max-width: 767px) {
+  .layout { grid-template-columns: 1fr; }
+  .map { height: 420px; }
+  .tabs { min-width: 100%; }
+  .info { position: static; width: auto; margin-top: 12px; }
 }
-
-.stop {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--ion-color-light-shade);
-}
-
-.num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--ion-color-secondary);
-  color: #fff;
-  font-weight: 700;
-}
-
-.muted {
-  color: var(--ion-color-medium);
-  font-size: 13px;
-}
+.stop { color: var(--st-ink); }
+.st-segment { overflow-x: auto; }
+.st-segment button { flex: 1 0 auto; padding: 0 10px; white-space: nowrap; }

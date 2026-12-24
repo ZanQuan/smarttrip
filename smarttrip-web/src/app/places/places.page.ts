@@ -1,66 +1,80 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonChip, IonLabel,
-  IonGrid, IonRow, IonCol, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
-  IonCardContent, IonSpinner, IonButton, IonButtons,
-} from '@ionic/angular';
+import { Auth } from '@angular/fire/auth';
+import { Firestore, arrayUnion, doc, updateDoc } from '@angular/fire/firestore';
+import { Router, RouterLink } from '@angular/router';
+import { IonSpinner } from '@ionic/angular';
 
 import type { Place, PlaceCategory } from '../models/place.model';
 import { PlaceService } from '../services/place.service';
+import { TripViewService } from '../services/trip-view.service';
+import { TripService } from '../services/trip.service';
+import { NavComponent } from '../shared/nav.component';
 
-interface CategoryChip {
-  value: PlaceCategory | null;
-  label: string;
-}
+type Key = 'price' | 'distance' | 'rating';
 
-const FALLBACK_IMAGE = 'https://picsum.photos/seed/smarttrip/400/240';
-
-const normalize = (s: string): string =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
-    .toLowerCase().trim();
+const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const normalize = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 
 @Component({
   selector: 'app-places',
   templateUrl: 'places.page.html',
   styleUrls: ['places.page.scss'],
-  imports: [
-    RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonChip, IonLabel,
-    IonGrid, IonRow, IonCol, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle,
-    IonCardContent, IonSpinner, IonButton, IonButtons,
-  ],
+  imports: [NavComponent, RouterLink, IonSpinner],
 })
 export class PlacesPage {
   private placeService = inject(PlaceService);
+  private trips = inject(TripService);
+  private views = inject(TripViewService);
+  private auth = inject(Auth);
+  private db = inject(Firestore);
+  private router = inject(Router);
 
-  readonly chips: CategoryChip[] = [
-    { value: null, label: 'Tất cả' },
+  readonly cats: { value: PlaceCategory; label: string }[] = [
     { value: 'ATTRACTION', label: 'Tham quan' },
-    { value: 'RESTAURANT', label: 'Ẩm thực' },
+    { value: 'RESTAURANT', label: 'Ăn uống' },
     { value: 'HOTEL', label: 'Lưu trú' },
+  ];
+  readonly groups: { key: Key; label: string; options: { value: string; label: string }[] }[] = [
+    { key: 'price', label: 'Khoảng giá', options: [
+      { value: 'free', label: 'Miễn phí' }, { value: 'low', label: 'Dưới 100k' }, { value: 'high', label: 'Trên 100k' }] },
+    { key: 'distance', label: 'Khoảng cách từ trung tâm', options: [
+      { value: '3', label: 'Dưới 3 km' }, { value: '10', label: 'Dưới 10 km' }] },
+    { key: 'rating', label: 'Đánh giá', options: [
+      { value: '4', label: 'Từ 4,0 sao' }, { value: '4.5', label: 'Từ 4,5 sao' }] },
   ];
 
   places = signal<Place[]>([]);
   keyword = signal('');
-  category = signal<PlaceCategory | null>(null);
+  category = signal<PlaceCategory>('ATTRACTION');
+  filters = signal<Partial<Record<Key, string>>>({});
+  picked = signal<Place | null>(null);
   loading = signal(true);
+  adding = signal(false);
   error = signal('');
+  message = signal('');
 
-  filtered = computed<Place[]>(() => {
+  filtered = computed(() => {
     const q = normalize(this.keyword());
-    const c = this.category();
-    return this.places().filter(
-      (p) => (!c || p.category === c) && p.nameNormalized.includes(q),
-    );
+    const f = this.filters();
+    return this.places().filter((p) =>
+      p.category === this.category() &&
+      p.nameNormalized.includes(q) &&
+      (f.price !== 'free' || !p.avgPriceVnd) &&
+      (f.price !== 'low' || p.avgPriceVnd < 100000) &&
+      (f.price !== 'high' || p.avgPriceVnd >= 100000) &&
+      (!f.distance || this.km(p) < Number(f.distance)) &&
+      (!f.rating || p.ratingAvg >= Number(f.rating)));
   });
+
+  current = computed(() =>
+    this.filtered().find((p) => p.placeId === this.picked()?.placeId) ?? this.filtered()[0]);
 
   constructor() {
     void this.load();
   }
 
   async load(): Promise<void> {
-    this.loading.set(true);
-    this.error.set('');
     try {
       this.places.set(await this.placeService.search('Đà Lạt'));
     } catch {
@@ -70,21 +84,84 @@ export class PlacesPage {
     }
   }
 
-  onSearch(ev: Event): void {
-    this.keyword.set((ev as CustomEvent).detail.value ?? '');
+  pick(p: Place): void {
+    this.picked.set(p);
+    this.message.set('');
   }
 
-  selectCategory(value: PlaceCategory | null): void {
-    this.category.set(value);
+  toggle(key: Key, value: string): void {
+    this.filters.update((f) => ({ ...f, [key]: f[key] === value ? undefined : value }));
   }
 
-  imageOf(p: Place): string {
-    return p.images?.[0] ?? FALLBACK_IMAGE;
+  km(p: Place): number {
+    const rad = Math.PI / 180;
+    const { latitude: lat, longitude: lng } = p.location;
+    const a = Math.sin(((lat - 11.9404) * rad) / 2) ** 2 +
+      Math.cos(11.9404 * rad) * Math.cos(lat * rad) * Math.sin(((lng - 108.4583) * rad) / 2) ** 2;
+    return Math.round(127420 * Math.asin(Math.sqrt(a))) / 10;
   }
 
-  priceText(p: Place): string {
-    return p.avgPriceVnd > 0
-      ? `~${p.avgPriceVnd.toLocaleString('vi-VN')}đ`
-      : 'Miễn phí / chưa có giá';
+  price(p: Place): string {
+    return p.avgPriceVnd ? `${p.avgPriceVnd.toLocaleString('vi-VN')}đ` : 'Miễn phí';
+  }
+
+  hours(p: Place): string {
+    if (!p.openingHours) return 'chưa có giờ';
+    const h = p.openingHours[DAYS[new Date().getDay()]];
+    return h ? `${h.open}–${h.close}` : 'đóng cửa';
+  }
+
+  image(p: Place): string {
+    const url = p.images?.[0];
+    return url && !url.includes('picsum')
+      ? `url("${url}")`
+      : 'linear-gradient(135deg, #d6e6ea, #e9f1f1 60%, #f1e4da)';
+  }
+
+  label(p: Place): string {
+    return this.cats.find((c) => c.value === p.category)?.label ?? '';
+  }
+
+  async favorite(p: Place): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) return void this.router.navigateByUrl('/login');
+    try {
+      await updateDoc(doc(this.db, 'users', user.uid), { favoritePlaceIds: arrayUnion(p.placeId) });
+      this.message.set('Đã thêm vào yêu thích.');
+    } catch {
+      this.message.set('Không lưu được mục yêu thích.');
+    }
+  }
+
+  async addToTrip(p: Place): Promise<void> {
+    if (!this.auth.currentUser) return void this.router.navigateByUrl('/login');
+    this.adding.set(true);
+    try {
+      const [trip] = await this.trips.listMine();
+      if (!trip) return void this.router.navigateByUrl('/planner');
+      const days = await this.views.getDays(trip.tripId);
+      const day = days[0];
+      const last = day.items[day.items.length - 1];
+      const start = last
+        ? Math.min(Number(last.startTime.slice(0, 2)) * 60 + Number(last.startTime.slice(3)) + last.durationMinutes + 30, 1380)
+        : 480;
+      const cost = p.avgPriceVnd * trip.travelers;
+      day.items.push({
+        itemId: crypto.randomUUID(), placeId: p.placeId, placeNameSnapshot: p.name,
+        category: p.category, lat: p.location.latitude, lng: p.location.longitude,
+        session: start < 660 ? 'MORNING' : start < 840 ? 'NOON' : start < 1080 ? 'AFTERNOON' : 'EVENING',
+        orderIndex: day.items.length,
+        startTime: `${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}`,
+        durationMinutes: p.durationMinutes, estimatedCost: cost, priority: 'MEDIUM',
+        notes: '', travelMinutes: 0, distanceKm: 0, conflicts: [],
+      });
+      const total = days.flatMap((d) => d.items).reduce((s, i) => s + i.estimatedCost, 0);
+      await this.views.saveDays(trip.tripId, [day], total);
+      this.message.set(`Đã thêm vào Ngày 1 của "${trip.title}".`);
+    } catch {
+      this.message.set('Không thêm được, vui lòng thử lại.');
+    } finally {
+      this.adding.set(false);
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import type { User } from '@angular/fire/auth';
 import {
   Auth, authState, createUserWithEmailAndPassword,
@@ -21,6 +21,7 @@ export class AuthService {
   private recaptcha?: RecaptchaVerifier;
 
   readonly user$ = authState(this.auth);
+  readonly avatar = signal('');
 
   async register(name: string, email: string, password: string): Promise<User> {
     const { user } = await createUserWithEmailAndPassword(

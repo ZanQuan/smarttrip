@@ -1,3 +1,6 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ThemeService } from '../services/theme.service';
+import { TripService } from '../services/trip.service';
 import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -27,7 +30,7 @@ interface NavLink {
             <a [routerLink]="l.href" [class.active]="active() === l.key">{{ l.label }}</a>
           }
         </nav>
-        <a routerLink="/profile" class="avatar" aria-label="Tài khoản">{{ initials() }}</a>
+        <a routerLink="/profile" class="avatar" aria-label="Tài khoản" [style.background]="auth.avatar() ? 'center / cover url(' + auth.avatar() + ')' : null">{{ auth.avatar() ? '' : initials() }}</a>
       </div>
     </header>
 
@@ -37,7 +40,7 @@ interface NavLink {
       } @else {
         <a routerLink="/home"><app-brand /></a>
       }
-      <a routerLink="/profile" class="avatar" aria-label="Tài khoản">{{ initials() }}</a>
+      <a routerLink="/profile" class="avatar" aria-label="Tài khoản" [style.background]="auth.avatar() ? 'center / cover url(' + auth.avatar() + ')' : null">{{ auth.avatar() ? '' : initials() }}</a>
     </header>
 
     <nav class="tabbar">
@@ -104,16 +107,37 @@ export class NavComponent {
   active = input<NavKey>('home');
   title = input('');
 
-  private auth = inject(AuthService);
+  auth = inject(AuthService);
+  private trips = inject(TripService);
+  private theme = inject(ThemeService);
+
+  constructor() {
+    this.auth.user$.pipe(takeUntilDestroyed()).subscribe((u) => {
+      if (u) void this.loadProfile();
+      else this.auth.avatar.set('');
+    });
+  }
+
+  private async loadProfile(): Promise<void> {
+    const p = await this.auth.getProfile();
+    this.auth.avatar.set(p?.['avatar'] ?? '');
+    if (p?.['notifySettings']?.tripReminder === false) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString('en-CA');
+    if (localStorage.getItem('reminded') === tomorrow) return;
+    const due = (await this.trips.listMine()).filter((t) => t.startDate === tomorrow);
+    due.forEach((t) => new Notification('SmartTrip', { body: 'Ngày mai khởi hành: ' + t.title }));
+    if (due.length) localStorage.setItem('reminded', tomorrow);
+  }
   private user = toSignal(this.auth.user$, { initialValue: null });
 
   readonly links: NavLink[] = [
     { key: 'home', label: 'Trang chủ', href: '/home' },
     { key: 'explore', label: 'Khám phá', href: '/places' },
     { key: 'planner', label: 'Tạo lộ trình', href: '/planner' },
-    { key: 'map', label: 'Bản đồ', href: '/trips' },
+    { key: 'map', label: 'Bản đồ', href: '/map' },
     { key: 'trips', label: 'Lộ trình của tôi', href: '/trips' },
-    { key: 'budget', label: 'Ngân sách', href: '/trips' },
+    { key: 'budget', label: 'Ngân sách', href: '/budget' },
   ];
 
   readonly tabs: NavLink[] = [

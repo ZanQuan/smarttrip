@@ -24,7 +24,7 @@
 
       <div class="chips">
         @for (c of cities; track c) {
-          <button type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c)">
+          <button type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c); season.set('Theo khu vực')">
             {{ c }}
           </button>
         }
@@ -40,7 +40,7 @@
     </div>
     <div class="dest-grid">
       @for (d of destinations; track d.name) {
-        <article class="st-card dest">
+        <article class="st-card dest" (click)="openCity(d.name)" style="cursor: pointer">
           <div class="dest__img"><span>Ảnh {{ d.name }}</span></div>
           <h3 class="st-h3">{{ d.name }}</h3>
           <p class="st-muted">{{ d.desc }}</p>
@@ -58,9 +58,10 @@
         }
       </div>
     </div>
+    @if (!shownSamples().length) { <p class="st-muted">Chưa có lộ trình mẫu cho mục này.</p> }
     <div class="sample-grid">
-      @for (s of samples; track s.title) {
-        <article class="st-card sample">
+      @for (s of shownSamples(); track s.title) {
+        <article class="st-card sample" (click)="openSample(s.title)" style="cursor: pointer">
           <div class="sample__top">
             <span class="st-pill" [class]="'st-pill ' + s.tone">{{ s.tag }}</span>
             <span class="st-muted">{{ s.meta }}</span>

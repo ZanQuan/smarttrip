@@ -25,11 +25,11 @@
               <app-icon name="calendar" />
               <input
                 id="sd"
-                type="date"
+                type="date" (click)="$any($event.target).showPicker()"
                 class="st-input"
                 [value]="startDate()"
                 [class.is-error]="errors().dates"
-                (input)="startDate.set(val($event))"
+                (change)="val($event) && startDate.set(val($event))"
               />
             </div>
           </div>
@@ -39,11 +39,11 @@
               <app-icon name="calendar" />
               <input
                 id="ed"
-                type="date"
+                type="date" (click)="$any($event.target).showPicker()"
                 class="st-input"
                 [value]="endDate()"
                 [class.is-error]="errors().dates"
-                (input)="endDate.set(val($event))"
+                (change)="val($event) && endDate.set(val($event))"
               />
             </div>
           </div>

@@ -1,38 +1,32 @@
-.item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--ion-color-light-shade);
-  background: var(--ion-background-color);
+:host { display: flex; flex-direction: column; height: 100%; }
+.st-container { padding-top: 28px; padding-bottom: 32px; }
+.head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.st-display { font-size: 28px; }
+.actions { display: flex; gap: 10px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.days { max-width: 260px; }
+.session { margin: 14px 0 8px; }
+.travel { margin: 4px 0 4px 40px; font-size: 12px; color: var(--st-gray); }
+.item { padding: 12px; margin-bottom: 8px; }
+.item.warn { background: #fffaf0; border-color: #f1d9a0; }
+.row { display: flex; align-items: center; gap: 12px; }
+.grow { flex: 1; }
+.grow small { display: block; color: var(--st-gray); }
+.handle { cursor: grab; color: var(--st-gray); }
+.num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--st-teal); color: #fff; font-size: 12px; font-weight: 700; }
+.icon { background: none; font-size: 17px; color: var(--st-gray); }
+.st-alert { margin-top: 10px; }
+.edit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.add { margin-top: 4px; border-style: dashed; text-align: center; font-weight: 600; }
+.tabs a { flex: 1; text-align: center; padding: 11px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--st-teal-dark); text-decoration: none; }
+.tabs a.is-on { background: #fff; }
+.box { padding: 16px; margin-top: 14px; font-size: 13px; }
+.total b { font-size: 26px; }
+progress { width: 100%; height: 8px; accent-color: var(--st-teal); }
+.note { height: 80px; padding-top: 10px; resize: vertical; }
 
-  &:last-child {
-    border-bottom: 0;
-  }
-}
-
-.info {
-  flex: 1;
-}
-
-.handle {
-  cursor: grab;
-  font-size: 20px;
-  color: var(--ion-color-medium);
-  touch-action: none;
-}
-
-.time {
-  min-width: 48px;
-  font-weight: 600;
-  color: var(--ion-color-primary);
-}
-
-.muted {
-  color: var(--ion-color-medium);
-  font-size: 13px;
-}
-
-.drop-list {
-  min-height: 48px;
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .row { flex-wrap: wrap; }
+  .edit { grid-template-columns: 1fr; }
 }
