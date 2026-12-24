@@ -6,6 +6,7 @@ import {
 } from '@angular/fire/auth';
 import {
   setPersistence, browserLocalPersistence, browserSessionPersistence,
+  GoogleAuthProvider, signInWithPopup,
 } from 'firebase/auth';
 import { Firestore, doc, getDoc, setDoc, serverTimestamp } from '@angular/fire/firestore';
 
@@ -31,6 +32,12 @@ export class AuthService {
     const { user } = await signInWithEmailAndPassword(
       this.auth, email.trim().toLowerCase(), password);
     await this.ensureProfile(user); // tạo bù nếu lần đăng ký ghi lỗi
+    return user;
+  }
+
+  async loginWithGoogle() {
+    const { user } = await signInWithPopup(this.auth, new GoogleAuthProvider());
+    await this.ensureProfile(user);
     return user;
   }
 
