@@ -1,21 +1,155 @@
-.planner-form {
+.planner {
+  padding-top: 26px;
+  padding-bottom: 40px;
+}
+
+.head {
+  margin-bottom: 20px;
+
+  .st-display {
+    margin: 4px 0 6px;
+  }
+
+  .st-muted {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.form {
+  padding: 24px;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.err-row {
+  margin: -8px 0 14px;
+}
+
+.stepper {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 520px;
-  margin: 0 auto;
+  align-items: center;
+  gap: 14px;
+
+  .st-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 18px;
+  }
+
+  strong {
+    min-width: 18px;
+    text-align: center;
+    font-size: 18px;
+  }
 }
 
-.dest {
-  margin: 0;
-}
-
-h3 {
-  margin: 8px 0 0;
+.per {
+  margin-top: 6px;
+  font-size: 12px;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 8px;
+}
+
+.pace {
+  max-width: 300px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--st-teal);
+  }
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.box {
+  padding: 18px 20px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  app-icon {
+    color: var(--st-teal);
+  }
+}
+
+.weather {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  color: #b0701a;
+
+  div {
+    color: var(--st-ink);
+  }
+
+  .st-muted {
+    margin: 2px 0 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .row2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .planner {
+    padding-top: 16px;
+  }
 }

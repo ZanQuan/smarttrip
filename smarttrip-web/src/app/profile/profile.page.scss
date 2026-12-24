@@ -1,22 +1,15 @@
-.avatar {
-  width: 80px;
-  height: 80px;
-  margin: 16px auto 8px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 36px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--ion-color-primary);
-}
+.split { display: grid; grid-template-columns: 1fr; min-height: 100%; }
+aside { background: #0b6e78; color: #fff; padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; }
+.logo { font-size: 20px; font-weight: 700; }
+aside h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; max-width: 420px; }
+ul { display: none; padding-left: 20px; line-height: 1.8; max-width: 420px; }
+main { background: var(--st-surface); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.auth-card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font-size: 26px; font-weight: 800; }
+form { display: flex; flex-direction: column; gap: 16px; }
 
-.name {
-  text-align: center;
-  margin: 0 0 16px;
-}
-
-ion-button {
-  margin-top: 24px;
+@media (min-width: 900px) {
+  .split { grid-template-columns: 1fr 1fr; }
+  aside { padding: 48px; }
+  ul { display: block; }
 }

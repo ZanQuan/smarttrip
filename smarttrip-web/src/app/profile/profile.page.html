@@ -27,6 +27,42 @@
       </ion-item>
     </ion-list>
 
+    @if (!u.emailVerified) {
+      <ion-button expand="block" fill="clear" (click)="resend()">Gửi lại email xác minh</ion-button>
+    }
+
+    @if (loaded()) {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <ion-list lines="full">
+          <ion-item>
+            <ion-input label="Tên hiển thị" labelPlacement="stacked" formControlName="displayName">
+            </ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Sở thích" formControlName="defaultPreferences" [multiple]="true">
+              @for (o of options; track o.value) {
+                <ion-select-option [value]="o.value">{{ o.label }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-select label="Giao diện" formControlName="theme">
+              <ion-select-option value="system">Theo máy</ion-select-option>
+              <ion-select-option value="light">Sáng</ion-select-option>
+              <ion-select-option value="dark">Tối</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-list>
+        <ion-button expand="block" type="submit" [disabled]="saving()">Lưu thay đổi</ion-button>
+      </form>
+    }
+
+    <p class="ion-text-center">{{ message() }}</p>
+
+    <ion-button expand="block" fill="outline" (click)="changePassword(u.email!)">
+      Đổi mật khẩu
+    </ion-button>
+
     <ion-button expand="block" color="danger" [disabled]="loggingOut()" (click)="logout()">
       @if (loggingOut()) {
         <ion-spinner name="dots"></ion-spinner>

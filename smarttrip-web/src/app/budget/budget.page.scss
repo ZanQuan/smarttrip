@@ -1,0 +1,34 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--ion-color-light-shade);
+}
+
+.grow {
+  flex: 1;
+}
+
+.cat {
+  margin-bottom: 8px;
+}
+
+.muted {
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+.pos {
+  color: var(--ion-color-success);
+}
+
+.neg {
+  color: var(--ion-color-danger);
+}

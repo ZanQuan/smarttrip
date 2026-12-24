@@ -4,11 +4,13 @@ import {
   Firestore, collection, doc, getDoc, getDocs, query, where,
   updateDoc, writeBatch, serverTimestamp, increment,
 } from '@angular/fire/firestore';
-import { Trip, TripInput, TripStatus } from '../models/trip.model';
-import { PlaceService } from './place.service';
-import { WeatherService } from './weather.service';
-import { planTrip } from '../utils/planner';
+
+import type { Trip, TripInput, TripStatus } from '../models/trip.model';
 import { checkDay } from '../utils/conflict';
+import { planTrip } from '../utils/planner';
+
+import { PlaceService } from './place.service';
+import { WeatherService, type WeatherSummary } from './weather.service';
 
 @Injectable({ providedIn: 'root' })
 export class TripService {
@@ -63,7 +65,12 @@ export class TripService {
     return ref.id;
   }
 
-  async generate(tripId: string) {
+  async generate(tripId: string): Promise<{
+    plan: ReturnType<typeof planTrip>;
+    weather: (WeatherSummary | null)[];
+    total: number;
+    overBudget: boolean;
+  }> {
     const trip = await this.get(tripId);
     if (!trip) throw new Error('Không tìm thấy chuyến đi');
     const places = await this.places.search(trip.city);
@@ -109,16 +116,19 @@ export class TripService {
   }
 
   update(tripId: string,
-    data: Partial<{ title: string; travelers: number; budget: number; status: TripStatus }>) {
+    data: Partial<{ title: string; travelers: number; budget: number; status: TripStatus }>): Promise<void> {
     return updateDoc(doc(this.db, 'trips', tripId), { ...data, updatedAt: serverTimestamp() });
   }
 
-    async remove(tripId: string) {
+  async remove(tripId: string): Promise<void> {
     const ref = doc(this.db, 'trips', tripId);
-    const days = await getDocs(collection(ref, 'days'));
-    const expenses = await getDocs(collection(ref, 'expenses'));
+    const [days, expenses] = await Promise.all([
+      getDocs(collection(ref, 'days')),
+      getDocs(collection(ref, 'expenses')),
+    ]);
     const batch = writeBatch(this.db);
-    [...days.docs, ...expenses.docs].forEach((d) => batch.delete(d.ref));
+    days.forEach((d) => batch.delete(d.ref));
+    expenses.forEach((d) => batch.delete(d.ref));
     batch.delete(ref);
     await batch.commit();
   }

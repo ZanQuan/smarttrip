@@ -1,5 +1,5 @@
-import { Place } from '../models/place.model';
-import { TripItem } from '../models/trip.model';
+import type { Place } from '../models/place.model';
+import type { TripItem } from '../models/trip.model';
 
 // đường bộ ≈ đường chim bay × 1,3
 function km(a: Place, b: Place) {

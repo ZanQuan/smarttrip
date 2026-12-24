@@ -1,12 +1,25 @@
 .item {
   display: flex;
+  align-items: center;
   gap: 12px;
   padding: 8px 0;
   border-bottom: 1px dashed var(--ion-color-light-shade);
+  background: var(--ion-background-color);
 
   &:last-child {
     border-bottom: 0;
   }
+}
+
+.info {
+  flex: 1;
+}
+
+.handle {
+  cursor: grab;
+  font-size: 20px;
+  color: var(--ion-color-medium);
+  touch-action: none;
 }
 
 .time {
@@ -18,4 +31,8 @@
 .muted {
   color: var(--ion-color-medium);
   font-size: 13px;
+}
+
+.drop-list {
+  min-height: 48px;
 }

@@ -1,14 +1,3 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
 /* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
 
@@ -18,20 +7,313 @@
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
+/* Optional CSS utils */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+/* Bản thiết kế chỉ có giao diện sáng nên tạm tắt dark mode theo hệ thống */
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+@import "leaflet/dist/leaflet.css";
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+/* ===== SmartTrip UI Kit ===== */
+body {
+  font-family: var(--ion-font-family);
+  color: var(--st-ink);
+  background: var(--st-sand);
+}
+
+.st-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--st-sand);
+}
+
+.st-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.st-display {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.st-h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.st-h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.st-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--st-gray);
+}
+
+.st-muted {
+  color: var(--st-gray);
+  font-size: 13px;
+}
+
+.st-card {
+  background: #fff;
+  border: 1px solid var(--st-border);
+  border-radius: 16px;
+}
+
+/* Nút */
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 600 15px/1 var(--ion-font-family);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.st-btn--block {
+  width: 100%;
+}
+
+.st-btn--primary {
+  background: var(--st-orange);
+  color: #fff;
+
+  &:hover {
+    background: #b24216;
+  }
+}
+
+.st-btn--teal {
+  background: var(--st-teal);
+  color: #fff;
+
+  &:hover {
+    background: var(--st-teal-dark);
+  }
+}
+
+.st-btn--outline {
+  background: #fff;
+  border-color: var(--st-border);
+  color: var(--st-teal-dark);
+}
+
+.st-btn--soft {
+  background: var(--st-teal-light);
+  color: var(--st-teal-dark);
+}
+
+.st-btn:disabled {
+  background: var(--st-disabled);
+  border-color: transparent;
+  color: #fff;
+  cursor: not-allowed;
+}
+
+/* Ô nhập liệu */
+.st-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.st-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+  font: 400 15px var(--ion-font-family);
+  color: var(--st-ink);
+
+  &::placeholder {
+    color: #8b989e;
+  }
+
+  &:focus {
+    outline: 0;
+    border-color: var(--st-teal);
+    box-shadow: 0 0 0 3px rgba(11, 110, 120, 0.18);
+  }
+
+  &.is-error {
+    border-color: var(--st-error);
+  }
+}
+
+.st-field-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--st-error);
+}
+
+.st-input-icon {
+  position: relative;
+  display: block;
+
+  > app-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--st-teal);
+    pointer-events: none;
+  }
+
+  .st-input {
+    padding-left: 42px;
+  }
+}
+
+/* Chip, thanh chọn, nhãn */
+.st-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--st-border);
+  border-radius: 999px;
+  font: 500 13px var(--ion-font-family);
+  color: var(--st-ink);
+  cursor: pointer;
+
+  &.is-on {
+    background: var(--st-teal);
+    border-color: var(--st-teal);
+    color: #fff;
+  }
+}
+
+.st-segment {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--st-teal-light);
+  border-radius: 12px;
+
+  button {
+    flex: 1;
+    height: 38px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font: 600 13px var(--ion-font-family);
+    color: var(--st-teal-dark);
+    cursor: pointer;
+
+    &.is-on {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(20, 35, 43, 0.15);
+    }
+  }
+}
+
+.st-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--st-teal-light);
+  color: var(--st-teal-dark);
+
+  &--food { background: #fbe6e0; color: #a63a17; }
+  &--stay { background: #e6e8f7; color: #2f3a8c; }
+  &--move { background: #fcefd2; color: #8a5a00; }
+  &--warn { background: #fcefd2; color: #7a4b00; }
+}
+
+.st-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #fcefd2;
+  border: 1px solid #f1d9a0;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #7a4b00;
+
+  &--ok {
+    background: #e1f3e9;
+    border-color: #bfe3cf;
+    color: var(--st-success);
+  }
+}
+
+/* ===== Kéo thả và bản đồ (giữ nguyên của nhóm) ===== */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ion-background-color);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-dragging .item:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.num-marker span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ion-color-secondary);
+  color: #fff;
+  font-weight: 700;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 767px) {
+  .st-container {
+    padding: 0 16px;
+  }
+
+  .st-display {
+    font-size: 26px;
+  }
+}

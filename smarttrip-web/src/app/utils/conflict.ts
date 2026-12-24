@@ -1,5 +1,5 @@
-import { Place } from '../models/place.model';
-import { TripItem } from '../models/trip.model';
+import type { Place } from '../models/place.model';
+import type { TripItem } from '../models/trip.model';
 
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];

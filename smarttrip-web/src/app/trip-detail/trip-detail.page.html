@@ -28,47 +28,83 @@
       <ion-card-content>
         <div>Số người: {{ t.travelers }}</div>
         <div>Ngân sách: {{ money(t.budget) }}</div>
-        <div>Chi phí dự kiến: <strong>{{ money(t.totalEstimatedCost) }}</strong></div>
+        <div>Chi phí dự kiến: <strong>{{ money(totalCost()) }}</strong></div>
         @if (overBudget()) {
           <ion-text color="danger">
-            <p>Chi phí dự kiến vượt ngân sách {{ money(t.totalEstimatedCost - t.budget) }}.</p>
+            <p>Chi phí dự kiến vượt ngân sách {{ money(totalCost() - t.budget) }}.</p>
           </ion-text>
         }
+                <ion-button fill="outline" [routerLink]="['/trips', t.tripId, 'budget']">
+          Ngân sách
+        </ion-button>
+                <ion-button fill="outline" [routerLink]="['/trips', t.tripId, 'map']">
+          Xem bản đồ
+        </ion-button> 
       </ion-card-content>
     </ion-card>
 
-    @for (d of days(); track d.dayId) {
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Ngày {{ d.dayIndex }}</ion-card-title>
-          <ion-card-subtitle>
-            {{ d.date | date: 'dd/MM/yyyy' }} · {{ money(dayCost(d)) }}
-          </ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>
-          @for (i of d.items; track i.itemId) {
-            <div class="item">
-              <div class="time">{{ i.startTime }}</div>
-              <div class="info">
-                <strong>{{ i.placeNameSnapshot }}</strong>
-                <div class="muted">
-                  {{ sessionText(i) }} · {{ i.durationMinutes }} phút · {{ money(i.estimatedCost) }}
-                </div>
-                @if (i.distanceKm > 0) {
-                  <div class="muted">
-                    Di chuyển ~{{ i.travelMinutes }} phút ({{ i.distanceKm }} km)
-                  </div>
-                }
-              </div>
-            </div>
-          } @empty {
-            <p>Chưa có hoạt động nào trong ngày này.</p>
-          }
-        </ion-card-content>
-      </ion-card>
-    } @empty {
-      <p>Chuyến đi chưa có dữ liệu các ngày.</p>
+    @if (dirty().size > 0) {
+      <ion-button expand="block" color="secondary" [disabled]="saving()" (click)="save()">
+        @if (saving()) {
+          <ion-spinner name="dots"></ion-spinner>
+        } @else {
+          Lưu thay đổi ({{ dirty().size }} ngày)
+        }
+      </ion-button>
     }
+    @if (saveError()) {
+      <ion-text color="danger"><p>{{ saveError() }}</p></ion-text>
+      <ion-button fill="outline" (click)="load()">Tải lại</ion-button>
+    }
+
+    <div cdkDropListGroup>
+      @for (d of days(); track d.dayId) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Ngày {{ d.dayIndex }}</ion-card-title>
+            <ion-card-subtitle>
+              {{ d.date | date: 'dd/MM/yyyy' }} · {{ money(dayCost(d)) }}
+            </ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div
+              class="drop-list"
+              cdkDropList
+              [cdkDropListData]="d.items"
+              (cdkDropListDropped)="drop($event)"
+            >
+              @for (i of d.items; track i.itemId) {
+                <div class="item" cdkDrag>
+                  <span class="handle" cdkDragHandle>⠿</span>
+                  <div class="time">{{ i.startTime }}</div>
+                  <div class="info">
+                    <strong>{{ i.placeNameSnapshot }}</strong>
+                    <div class="muted">
+                      {{ sessionText(i) }} · {{ i.durationMinutes }} phút · {{ money(i.estimatedCost) }}
+                    </div>
+                    @if (i.distanceKm > 0) {
+                      <div class="muted">
+                        Di chuyển ~{{ i.travelMinutes }} phút ({{ i.distanceKm }} km)
+                      </div>
+                    }
+                    @for (c of i.conflicts; track c.code) {
+                      <ion-text color="warning"><small>⚠ {{ c.message }}</small></ion-text>
+                    }
+                  </div>
+                  <ion-button fill="clear" color="danger" size="small" (click)="removeItem(d, i)">
+                    Xóa
+                  </ion-button>
+                </div>
+              } @empty {
+                <p class="muted">Kéo điểm dừng vào đây.</p>
+              }
+            </div>
+          </ion-card-content>
+        </ion-card>
+      } @empty {
+        <p>Chuyến đi chưa có dữ liệu các ngày.</p>
+      }
+    </div>
   } @else {
     <div class="ion-text-center ion-padding">
       <p>Không tìm thấy lộ trình này.</p>
