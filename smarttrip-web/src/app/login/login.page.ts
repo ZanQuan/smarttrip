@@ -35,6 +35,7 @@ export class LoginPage {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirm: [''],
+    agree: [false],
     remember: [true],
   });
 
@@ -43,6 +44,7 @@ export class LoginPage {
     this.error.set('');
     this.notice.set('');
     this.submitted.set(false);
+    this.form.controls.agree.reset();
     this.form.controls.confirm.reset();
 
     const name = this.form.controls.name;
@@ -69,6 +71,10 @@ export class LoginPage {
   async social(provider: string): Promise<void> {
     this.notice.set('');
     this.error.set('');
+    if (this.mode() === 'register' && !this.form.controls.agree.value) {
+      this.error.set('Bạn cần đồng ý với điều khoản trước khi tạo tài khoản.');
+      return;
+    }
     try {
       await (provider === 'Google' ? this.auth.loginWithGoogle() : this.auth.loginWithFacebook());
       await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/home');
@@ -98,6 +104,7 @@ export class LoginPage {
     this.submitted.set(true);
     this.notice.set('');
     if (this.form.invalid) return;
+    if (this.mode() === 'register' && !this.form.controls.agree.value) return;
     const { password: pass, confirm } = this.form.getRawValue();
     if (this.mode() === 'register' && pass !== confirm) return;
 
