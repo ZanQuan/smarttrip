@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
+import { cityImage } from '../utils/city-image';
 
 @Component({
   selector: 'app-home',
@@ -16,6 +17,7 @@ import { NavComponent } from '../shared/nav.component';
 export class HomePage {
   private auth = inject(AuthService);
   private router = inject(Router);
+  readonly cityImage = cityImage;
   private user = toSignal(this.auth.user$, { initialValue: null });
 
   readonly cities = ['Đà Lạt', 'Đà Nẵng', 'Hội An', 'Phú Quốc', 'Nha Trang'];

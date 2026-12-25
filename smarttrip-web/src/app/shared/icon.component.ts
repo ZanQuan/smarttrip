@@ -4,9 +4,18 @@ import { DomSanitizer } from '@angular/platform-browser';
 export type IconName =
   | 'home' | 'compass' | 'plus' | 'map' | 'briefcase' | 'wallet' | 'user' | 'search'
   | 'pin' | 'calendar' | 'users' | 'clock' | 'star' | 'heart' | 'share' | 'bell' | 'check'
-  | 'alert' | 'sun';
+  | 'alert' | 'sun' | 'trash' | 'copy' | 'edit' | 'moon' | 'grip'
+  | 'arrow-left' | 'arrow-right' | 'minus';
 
 const PATHS: Record<IconName, string> = {
+  trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  moon: '<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>',
+  grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
+  'arrow-left': '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+  'arrow-right': '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  minus: '<path d="M5 12h14"/>',
   home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -34,7 +43,7 @@ const PATHS: Record<IconName, string> = {
     [attr.width]="size()"
     [attr.height]="size()"
     viewBox="0 0 24 24"
-    fill="none"
+    [attr.fill]="filled() ? 'currentColor' : 'none'"
     stroke="currentColor"
     stroke-width="1.8"
     stroke-linecap="round"
@@ -47,6 +56,7 @@ const PATHS: Record<IconName, string> = {
 export class IconComponent {
   name = input.required<IconName>();
   size = input(20);
+  filled = input(false);
 
   private sanitizer = inject(DomSanitizer);
   svg = computed(() => this.sanitizer.bypassSecurityTrustHtml(PATHS[this.name()]));

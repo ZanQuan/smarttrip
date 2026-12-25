@@ -1,7 +1,7 @@
 <app-nav active="explore" title="Chi tiết địa điểm" />
 
 <div class="st-body"><div class="st-container">
-  <a class="st-btn st-btn--outline back" routerLink="/places">← Quay lại</a>
+  <a class="st-btn st-btn--outline back" routerLink="/places"><app-icon name="arrow-left" [size]="18" /> Quay lại</a>
 
   @if (loading()) {
     <ion-spinner></ion-spinner>
@@ -13,7 +13,11 @@
     <p class="st-eyebrow">{{ categoryText(p) }} · {{ p.city }}</p>
     <h1 class="st-display">{{ p.name }}</h1>
     <p class="st-muted">
-      {{ p.ratingCount > 0 ? '☆ ' + p.ratingAvg + ' (' + p.ratingCount + ' đánh giá)' : 'Chưa có đánh giá' }}
+      @if (p.ratingCount > 0) {
+        <app-icon name="star" [size]="14" /> {{ p.ratingAvg }} ({{ p.ratingCount }} đánh giá)
+      } @else {
+        Chưa có đánh giá
+      }
     </p>
 
     <div class="layout">

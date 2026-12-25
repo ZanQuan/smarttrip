@@ -15,7 +15,7 @@
     </div>
     <div class="actions">
       <button type="button" class="st-btn st-btn--outline" [class.is-shared]="shared()" (click)="share()">Chia sẻ</button>
-      <button type="button" class="st-btn st-btn--teal" [disabled]="saving() || !dirty().size" (click)="save()">✓ Lưu lộ trình</button>
+      <button type="button" class="st-btn st-btn--teal" [disabled]="saving() || !dirty().size" (click)="save()"><app-icon name="check" [size]="18" /> Lưu lộ trình</button>
     </div>
   </header>
   @if (saveError()) { <p class="st-field-error">{{ saveError() }}</p> }
@@ -40,7 +40,7 @@
               }
               <div class="st-card item" [class.warn]="problem(i)">
                 <div class="row">
-                  <span class="handle" cdkDragHandle>⠿</span>
+                  <span class="handle" cdkDragHandle><app-icon name="grip" [size]="18" /></span>
                   <span class="num">{{ idx + 1 }}</span>
                   <div class="grow">
                     <strong>{{ i.placeNameSnapshot }}</strong>
@@ -49,12 +49,12 @@
                   <span class="st-pill" [class.st-pill--food]="i.category === 'RESTAURANT'" [class.st-pill--warn]="problem(i)">
                     {{ problem(i) ? 'Xung đột giờ' : category(i) }}
                   </span>
-                  <button type="button" class="icon" aria-label="Sửa" (click)="editing.set(editing() === i.itemId ? '' : i.itemId)">✎</button>
-                  <button type="button" class="icon" aria-label="Xóa" (click)="remove(i)">🗑</button>
+                  <button type="button" class="icon" aria-label="Sửa" (click)="editing.set(editing() === i.itemId ? '' : i.itemId)"><app-icon name="edit" [size]="18" /></button>
+                  <button type="button" class="icon" aria-label="Xóa" (click)="remove(i)"><app-icon name="trash" [size]="18" /></button>
                 </div>
                 @if (problem(i); as msg) {
                   <div class="st-alert">
-                    <span class="grow">⚠ {{ msg }}</span>
+                    <span class="grow"><app-icon name="alert" [size]="16" /> {{ msg }}</span>
                     @if (suggest(i); as time) {
                       <button type="button" class="st-btn st-btn--soft" (click)="patch(i, { startTime: time })">Dời sang {{ time }}</button>
                     }
@@ -76,7 +76,7 @@
         </div>
 
         <select class="st-input add" (change)="add($any($event.target))">
-          <option value="">+ Thêm điểm dừng</option>
+          <option value="">Thêm điểm dừng</option>
           @for (p of places(); track p.placeId) { <option [value]="p.placeId">{{ p.name }}</option> }
         </select>
       }
@@ -99,9 +99,9 @@
 
       <section class="st-card box">
         <p class="st-eyebrow">Kiểm tra lộ trình</p>
-        <p>{{ farCount() ? '⚠ ' + farCount() + ' chặng xa hơn 10 km' : '✓ Khoảng cách các điểm hợp lý' }}</p>
-        <p>{{ totalCost() > t.budget ? '⚠ Vượt ngân sách' : '✓ Không vượt ngân sách' }}</p>
-        <p>{{ conflictCount() ? '⚠ ' + conflictCount() + ' xung đột giờ cần xử lý' : '✓ Không xung đột giờ' }}</p>
+        <p><app-icon [name]="farCount() ? 'alert' : 'check'" [size]="16" /> {{ farCount() ? farCount() + ' chặng xa hơn 10 km' : 'Khoảng cách các điểm hợp lý' }}</p>
+        <p><app-icon [name]="totalCost() > t.budget ? 'alert' : 'check'" [size]="16" /> {{ totalCost() > t.budget ? 'Vượt ngân sách' : 'Không vượt ngân sách' }}</p>
+        <p><app-icon [name]="conflictCount() ? 'alert' : 'check'" [size]="16" /> {{ conflictCount() ? conflictCount() + ' xung đột giờ cần xử lý' : 'Không xung đột giờ' }}</p>
       </section>
 
       @if (day(); as d) {

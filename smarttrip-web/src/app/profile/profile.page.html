@@ -58,8 +58,8 @@
             </select></label>
           <p class="st-label gap">Chế độ hiển thị</p>
           <div class="st-segment">
-            <button type="button" [class.is-on]="mode() !== 'dark'" (click)="setMode('light')">☀ Sáng</button>
-            <button type="button" [class.is-on]="mode() === 'dark'" (click)="setMode('dark')">☾ Tối</button>
+            <button type="button" [class.is-on]="mode() !== 'dark'" (click)="setMode('light')"><app-icon name="sun" [size]="16" /> Sáng</button>
+            <button type="button" [class.is-on]="mode() === 'dark'" (click)="setMode('dark')"><app-icon name="moon" [size]="16" /> Tối</button>
           </div>
         </section>
 

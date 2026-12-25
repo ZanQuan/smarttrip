@@ -6,7 +6,9 @@
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .card { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .img, .thumb { display: flex; align-items: end; padding: 8px; border-radius: 10px; background: linear-gradient(135deg, #d6e6ea, #e9f1f1 60%, #f1e4da); font-size: 11px; font-weight: 700; color: var(--st-teal-dark); }
+.img, .thumb { background-size: cover; background-position: center; }
 .img { height: 140px; }
+.img span { padding: 2px 8px; border-radius: 6px; background: #ffffffd9; color: #084f57; }
 .thumb { width: 72px; height: 62px; flex: none; }
 small { color: var(--st-gray); font-size: 12px; }
 .ongoing { background: #f9e9e0; color: #9a4520; }
