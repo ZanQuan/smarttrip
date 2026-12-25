@@ -6,6 +6,7 @@ import * as L from 'leaflet';
 
 import type { Place, PlaceCategory } from '../models/place.model';
 import type { Trip } from '../models/trip.model';
+import { RouteService, type Route } from '../services/route.service';
 import { PlaceService } from '../services/place.service';
 import { TripViewService, type TripDay } from '../services/trip-view.service';
 import { TripService } from '../services/trip.service';
@@ -32,6 +33,9 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
   private mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
   private map?: L.Map;
   private layer = L.layerGroup();
+  private router = inject(RouteService);
+  private drawId = 0;
+  route = signal<Route | null>(null);
 
   readonly tripId = inject(ActivatedRoute).snapshot.paramMap.get('tripId') ?? '';
   readonly kinds: { value: Kind; label: string }[] = [
@@ -141,14 +145,23 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
     return this.kind() === 'CAFE' ? cafe : p.category === 'RESTAURANT' && !cafe;
   }
 
+  private async drawRoute(points: L.LatLng[]): Promise<void> {
+    const id = ++this.drawId;
+    this.route.set(null);
+    const route = await this.router.getRoute(points);
+    if (id !== this.drawId || !route || !this.map) return;
+    this.route.set(route);
+    L.polyline(route.path, {
+      color: '#3b6b76', weight: 4, dashArray: route.estimated ? '2 9' : undefined,
+    }).addTo(this.layer);
+  }
+
   private draw(fit: boolean): void {
     this.layer.clearLayers();
     if (!this.map) return;
     const points = this.items().map((i) => L.latLng(i.lat, i.lng));
 
-    if (points.length > 1) {
-      L.polyline(points, { color: '#3b6b76', weight: 4, dashArray: '2 9' }).addTo(this.layer);
-    }
+    void this.drawRoute(points);
     points.forEach((point, idx) => {
       L.marker(point, {
         icon: L.divIcon({

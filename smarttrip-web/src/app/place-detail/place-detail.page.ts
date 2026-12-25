@@ -1,34 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton,
-  IonChip, IonLabel, IonSpinner, IonList, IonItem,
-} from '@ionic/angular';
+import { IonSpinner } from '@ionic/angular';
 
 import type { Place, PlaceCategory } from '../models/place.model';
 import { PlaceService } from '../services/place.service';
-
-const FALLBACK_IMAGE = 'https://picsum.photos/seed/smarttrip/800/480';
+import { NavComponent } from '../shared/nav.component';
 
 const CATEGORY_LABEL: Record<PlaceCategory, string> = {
-  ATTRACTION: 'Tham quan',
-  RESTAURANT: 'Ẩm thực',
-  HOTEL: 'Lưu trú',
+  ATTRACTION: 'Tham quan', RESTAURANT: 'Ẩm thực', HOTEL: 'Lưu trú',
 };
 
-const DAY_LABEL: Record<string, string> = {
-  mon: 'Thứ 2', tue: 'Thứ 3', wed: 'Thứ 4', thu: 'Thứ 5',
-  fri: 'Thứ 6', sat: 'Thứ 7', sun: 'Chủ nhật',
-};
+const DAYS: [string, string][] = [
+  ['mon', 'Thứ 2'], ['tue', 'Thứ 3'], ['wed', 'Thứ 4'], ['thu', 'Thứ 5'],
+  ['fri', 'Thứ 6'], ['sat', 'Thứ 7'], ['sun', 'Chủ nhật'],
+];
 
 @Component({
   selector: 'app-place-detail',
   templateUrl: 'place-detail.page.html',
   styleUrls: ['place-detail.page.scss'],
-  imports: [
-    RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton,
-    IonChip, IonLabel, IonSpinner, IonList, IonItem,
-  ],
+  imports: [NavComponent, RouterLink, IonSpinner],
 })
 export class PlaceDetailPage {
   private route = inject(ActivatedRoute);
@@ -55,8 +46,11 @@ export class PlaceDetailPage {
     }
   }
 
-  imageOf(p: Place): string {
-    return p.images?.[0] ?? FALLBACK_IMAGE;
+  image(p: Place): string {
+    const url = p.images?.[0];
+    return url && !url.includes('picsum')
+      ? `url("${url}")`
+      : 'linear-gradient(135deg, #d6e6ea, #e9f1f1 60%, #f1e4da)';
   }
 
   categoryText(p: Place): string {
@@ -64,9 +58,7 @@ export class PlaceDetailPage {
   }
 
   priceText(p: Place): string {
-    return p.avgPriceVnd > 0
-      ? `~${p.avgPriceVnd.toLocaleString('vi-VN')}đ`
-      : 'Miễn phí / chưa có giá';
+    return p.avgPriceVnd > 0 ? `~${p.avgPriceVnd.toLocaleString('vi-VN')}đ` : 'Miễn phí / chưa có giá';
   }
 
   durationText(p: Place): string {
@@ -76,9 +68,9 @@ export class PlaceDetailPage {
   }
 
   hours(p: Place): { day: string; text: string }[] {
-    return Object.entries(p.openingHours ?? {}).map(([k, v]) => ({
-      day: DAY_LABEL[k.toLowerCase()] ?? k,
-      text: `${v.open} - ${v.close}`,
-    }));
+    return DAYS.flatMap(([key, day]) => {
+      const h = p.openingHours?.[key];
+      return h ? [{ day, text: `${h.open} - ${h.close}` }] : [];
+    });
   }
 }
