@@ -80,7 +80,7 @@
           }
           <div class="actions">
             <a class="st-btn st-btn--teal" target="_blank" rel="noopener"
-              [href]="'https://www.google.com/maps/dir/?api=1&destination=' + c.lat + ',' + c.lng">Chỉ đường</a>
+              [href]="directions(c.placeNameSnapshot)">Chỉ đường</a>
             <a class="st-btn st-btn--outline" [routerLink]="['/trips', tripId]">Về Timeline</a>
           </div>
         </div>

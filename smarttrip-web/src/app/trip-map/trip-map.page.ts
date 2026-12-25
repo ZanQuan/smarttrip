@@ -131,6 +131,11 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
     this.draw(false);
   }
 
+  directions(name: string): string {
+    const to = name + ', ' + (this.trip()?.city ?? 'Đà Lạt');
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(to);
+  }
+
   categoryText(c: string): string {
     return LABELS[c as PlaceCategory] ?? c;
   }

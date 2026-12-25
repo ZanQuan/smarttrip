@@ -46,6 +46,22 @@ export class PlaceDetailPage {
     }
   }
 
+  tagList(p: Place): string[] {
+    const names: Record<string, string> = {
+      CHECKIN: 'Check-in', CHECK_IN: 'Check-in', NATURE: 'Thiên nhiên', THIEN_NHIEN: 'Thiên nhiên',
+      CULTURE: 'Văn hóa', VAN_HOA: 'Văn hóa', FOOD: 'Ẩm thực', AM_THUC: 'Ẩm thực',
+      RELAX: 'Nghỉ dưỡng', NGHI_DUONG: 'Nghỉ dưỡng', CAP_TREO: 'Cáp treo',
+    };
+    return [...new Set((p.tags ?? []).map((t) => {
+      const text = t.replace(/_/g, ' ').toLowerCase();
+      return names[t.toUpperCase()] ?? text.charAt(0).toUpperCase() + text.slice(1);
+    }))];
+  }
+
+  directions(to: string): string {
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(to);
+  }
+
   image(p: Place): string {
     const url = p.images?.[0];
     return url && !url.includes('picsum')

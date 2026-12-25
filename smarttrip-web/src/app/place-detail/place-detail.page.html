@@ -24,10 +24,10 @@
         <p><b>Thời gian gợi ý:</b> {{ durationText(p) }}</p>
         <p><b>Không gian:</b> {{ p.isIndoor ? 'Trong nhà' : 'Ngoài trời' }}</p>
         <div class="tags">
-          @for (t of p.tags; track t) { <span class="st-pill">{{ t }}</span> }
+          @for (t of tagList(p); track t) { <span class="st-pill">{{ t }}</span> }
         </div>
         <a class="st-btn st-btn--teal" target="_blank" rel="noopener"
-          [href]="'https://www.google.com/maps/dir/?api=1&destination=' + p.location.latitude + ',' + p.location.longitude">Chỉ đường</a>
+          [href]="directions(p.name + ', ' + p.address)">Chỉ đường</a>
       </section>
 
       <section class="st-card box">
