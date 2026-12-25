@@ -113,6 +113,28 @@
         </div>
       }
 
+      @if (mode() === 'register') {
+        <div class="terms">
+          <label class="remember">
+            <input type="checkbox" formControlName="agree" />
+            Tôi đồng ý với điều khoản sử dụng
+          </label>
+          <details>
+            <summary>Xem điều khoản</summary>
+            <ol>
+              <li>Thông tin đăng ký phải chính xác; bạn tự bảo quản mật khẩu của mình.</li>
+              <li>SmartTrip lưu họ tên, email và lộ trình của bạn để cung cấp dịch vụ.</li>
+              <li>Giá, giờ mở cửa và đường đi chỉ để tham khảo, hãy kiểm tra lại trước khi đi.</li>
+              <li>Không dùng ứng dụng cho mục đích vi phạm pháp luật.</li>
+              <li>Tài khoản vi phạm điều khoản có thể bị khóa.</li>
+            </ol>
+          </details>
+          @if (submitted() && !form.controls.agree.value) {
+            <div class="st-field-error">Bạn cần đồng ý với điều khoản.</div>
+          }
+        </div>
+      }
+
       <label class="remember">
         <input type="checkbox" formControlName="remember" />
         Ghi nhớ đăng nhập trên thiết bị này
