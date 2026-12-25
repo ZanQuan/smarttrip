@@ -132,8 +132,11 @@ export class ProfilePage {
     try {
       await this.auth.resetPassword(this.email());
       alert('Đã gửi link đổi mật khẩu tới ' + this.email() + '. Kiểm tra cả mục Spam.');
-    } catch {
-      alert('Không gửi được email, thử lại sau ít phút.');
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      alert(code === 'auth/too-many-requests'
+        ? 'Bạn đã spam hoặc gửi quá nhiều lần, vui lòng thử lại.'
+        : 'Không gửi được email. Mã lỗi: ' + (code ?? e));
     }
   }
 

@@ -26,12 +26,15 @@ export class LoginPage {
   loading = signal(false);
   submitted = signal(false);
   error = signal('');
+  showPass = signal(false);
+  showConfirm = signal(false);
   notice = signal('');
 
   form = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
+    confirm: [''],
     remember: [true],
   });
 
@@ -40,6 +43,7 @@ export class LoginPage {
     this.error.set('');
     this.notice.set('');
     this.submitted.set(false);
+    this.form.controls.confirm.reset();
 
     const name = this.form.controls.name;
     if (value === 'register') {
@@ -94,6 +98,8 @@ export class LoginPage {
     this.submitted.set(true);
     this.notice.set('');
     if (this.form.invalid) return;
+    const { password: pass, confirm } = this.form.getRawValue();
+    if (this.mode() === 'register' && pass !== confirm) return;
 
     this.loading.set(true);
     this.error.set('');

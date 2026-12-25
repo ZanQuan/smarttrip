@@ -69,18 +69,49 @@
 
       <div class="field">
         <label class="st-label" for="password">Mật khẩu</label>
-        <input
+        <div class="pass">
+          <input
           id="password"
           class="st-input"
-          type="password"
+          [type]="showPass() ? 'text' : 'password'"
           autocomplete="current-password"
           formControlName="password"
           [class.is-error]="fieldError('password')"
         />
+          <button type="button" class="eye" (click)="showPass.set(!showPass())"
+            [attr.aria-label]="showPass() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showPass()) { <path d="M3 3l18 18" /> }
+            </svg>
+          </button>
+        </div>
         @if (fieldError('password')) {
           <div class="st-field-error">{{ fieldError('password') }}</div>
         }
       </div>
+
+      @if (mode() === 'register') {
+        <div>
+          <label class="st-label" for="confirm">Xác nhận mật khẩu</label>
+          <div class="pass">
+          <input id="confirm" class="st-input" [type]="showConfirm() ? 'text' : 'password'" autocomplete="new-password" formControlName="confirm"
+            [class.is-error]="(submitted() || form.controls.confirm.touched) && form.controls.confirm.value !== form.controls.password.value" />
+          <button type="button" class="eye" (click)="showConfirm.set(!showConfirm())"
+            [attr.aria-label]="showConfirm() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              @if (showConfirm()) { <path d="M3 3l18 18" /> }
+            </svg>
+          </button>
+        </div>
+          @if ((submitted() || form.controls.confirm.touched) && form.controls.confirm.value !== form.controls.password.value) {
+            <div class="st-field-error">Mật khẩu xác nhận không khớp.</div>
+          }
+        </div>
+      }
 
       <label class="remember">
         <input type="checkbox" formControlName="remember" />
