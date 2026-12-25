@@ -23,3 +23,7 @@
 }
 .links button { cursor: pointer; }
 .links button:hover { text-decoration: underline; }
+
+.links { align-items: center; }
+.links button.st-btn { padding: 10px 16px; background: var(--st-teal); color: #fff; }
+.links button.st-btn:hover { text-decoration: none; opacity: 0.9; }
