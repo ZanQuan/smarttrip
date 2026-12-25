@@ -1,87 +1,45 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="primary">
-    <ion-title>Chi tiết địa điểm</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/places">Quay lại</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-nav active="explore" title="Chi tiết địa điểm" />
 
-<ion-content [fullscreen]="true">
+<div class="st-body"><div class="st-container">
+  <a class="st-btn st-btn--outline back" routerLink="/places">← Quay lại</a>
+
   @if (loading()) {
-    <div class="ion-text-center ion-padding">
-      <ion-spinner></ion-spinner>
-    </div>
+    <ion-spinner></ion-spinner>
   } @else if (error()) {
-    <div class="ion-padding">
-      <p>{{ error() }}</p>
-      <ion-button (click)="load()">Thử lại</ion-button>
-    </div>
+    <p class="st-field-error">{{ error() }}</p>
+    <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
   } @else if (place(); as p) {
-    <img class="cover" [src]="imageOf(p)" [alt]="p.name" />
+    <div class="cover" [style.background-image]="image(p)"></div>
+    <p class="st-eyebrow">{{ categoryText(p) }} · {{ p.city }}</p>
+    <h1 class="st-display">{{ p.name }}</h1>
+    <p class="st-muted">
+      {{ p.ratingCount > 0 ? '☆ ' + p.ratingAvg + ' (' + p.ratingCount + ' đánh giá)' : 'Chưa có đánh giá' }}
+    </p>
 
-    <div class="ion-padding">
-      <h1>{{ p.name }}</h1>
-      <p class="meta">
-        {{ categoryText(p) }} · {{ p.city }} ·
-        @if (p.ratingCount > 0) {
-          ★ {{ p.ratingAvg }} ({{ p.ratingCount }} đánh giá)
-        } @else {
-          Chưa có đánh giá
-        }
-      </p>
-
-      <ion-list lines="full">
-        <ion-item>
-          <ion-label>
-            <h3>Địa chỉ</h3>
-            <p>{{ p.address }}</p>
-          </ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-label>
-            <h3>Chi phí trung bình</h3>
-            <p>{{ priceText(p) }}</p>
-          </ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-label>
-            <h3>Thời gian tham quan gợi ý</h3>
-            <p>{{ durationText(p) }}</p>
-          </ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-label>
-            <h3>Không gian</h3>
-            <p>{{ p.isIndoor ? 'Trong nhà' : 'Ngoài trời' }}</p>
-          </ion-label>
-        </ion-item>
-        <ion-item>
-          <ion-label>
-            <h3>Giờ mở cửa</h3>
-            @if (hours(p).length) {
-              @for (h of hours(p); track h.day) {
-                <p>{{ h.day }}: {{ h.text }}</p>
-              }
-            } @else {
-              <p>Chưa có thông tin</p>
-            }
-          </ion-label>
-        </ion-item>
-      </ion-list>
-
-      @if (p.tags?.length) {
+    <div class="layout">
+      <section class="st-card box">
+        <p class="st-eyebrow">Thông tin</p>
+        <p><b>Địa chỉ:</b> {{ p.address }}</p>
+        <p><b>Chi phí trung bình:</b> {{ priceText(p) }}</p>
+        <p><b>Thời gian gợi ý:</b> {{ durationText(p) }}</p>
+        <p><b>Không gian:</b> {{ p.isIndoor ? 'Trong nhà' : 'Ngoài trời' }}</p>
         <div class="tags">
-          @for (t of p.tags; track t) {
-            <ion-chip><ion-label>{{ t }}</ion-label></ion-chip>
-          }
+          @for (t of p.tags; track t) { <span class="st-pill">{{ t }}</span> }
         </div>
-      }
+        <a class="st-btn st-btn--teal" target="_blank" rel="noopener"
+          [href]="'https://www.google.com/maps/dir/?api=1&destination=' + p.location.latitude + ',' + p.location.longitude">Chỉ đường</a>
+      </section>
+
+      <section class="st-card box">
+        <p class="st-eyebrow">Giờ mở cửa</p>
+        @for (h of hours(p); track h.day) {
+          <div class="line"><span>{{ h.day }}</span><b>{{ h.text }}</b></div>
+        } @empty {
+          <p class="st-muted">Chưa có thông tin</p>
+        }
+      </section>
     </div>
   } @else {
-    <div class="ion-padding ion-text-center">
-      <p>Không tìm thấy địa điểm này.</p>
-      <ion-button routerLink="/places">Về danh sách</ion-button>
-    </div>
+    <p>Không tìm thấy địa điểm này.</p>
   }
-</ion-content>
+</div></div>

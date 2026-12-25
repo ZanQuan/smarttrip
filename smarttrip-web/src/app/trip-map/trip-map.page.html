@@ -19,6 +19,10 @@
     <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
   }
 
+  @if (route(); as r) {
+    <p class="st-muted">Cả ngày: {{ r.km }} km · khoảng {{ r.minutes }} phút lái xe{{ r.estimated ? ' (ước tính)' : '' }}</p>
+  }
+
   <div class="layout">
     <aside>
       <div class="st-segment">
