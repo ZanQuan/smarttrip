@@ -1,0 +1,20 @@
+- dalat-ho-xuan-huong: Original uploader was Dongson.vmvn at vi.wikipedia, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:H%E1%BB%93_Xu%C3%A2n_H%C6%B0%C6%A1ng,_%C4%90%C3%A0_L%E1%BA%A1t.jpg
+- dalat-thien-vien-truc-lam: Anh Khoa, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_%C4%90%C3%A0_L%E1%BA%A1t_(29288533470).jpg
+- dalat-bao-tang-lam-dong: The imperial government of the Nguyễn Dynasty., Public domain, https://commons.wikimedia.org/wiki/File:Ch%C3%A2u_b%E1%BA%A3n_t%E1%BA%ADp_253,_t%E1%BB%9D_208_T%E1%BB%B1_%C4%90%E1%BB%A9c_26_(1873)_c%C5%A9ng_c%C3%B3_nh%E1%BA%AFc_%C4%91%E1%BA%BFn_l%E1%BA%A7u_T%C3%A0ng_Th%C6%B0_gi%C3%A1p_v%E1%BB%9Bi_h%E1%BB%93_T%C4%A9nh_T%C3%A2m_02.jpg
+- dalat-dinh-3: Prenn, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Dinh_B%E1%BA%A3o_%C4%90%E1%BA%A1i,_%C4%90%C3%A0_L%E1%BA%A1t_(3).JPG
+- dalat-nha-tho-con-ga: Bùi Thụy Đào Nguyên, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:B%C3%AAn_trong_nh%C3%A0_th%E1%BB%9D_Ch%C3%ADnh_t%C3%B2a_%C4%90%C3%A0_L%E1%BA%A1t.jpg
+- dalat-ga-da-lat: TrainDriverYoda, by 2.0, https://www.flickr.com/photos/68785667@N04/6362649321
+- dalat-vuon-hoa: nerdcoregirl, by-sa 2.0, https://www.flickr.com/photos/51352098@N00/3599623252
+- dalat-langbiang: Tommy Japan 79, by 2.0, https://www.flickr.com/photos/97930879@N02/14485957939
+- dalat-ho-tuyen-lam: Dano Dang, by 2.0, https://www.flickr.com/photos/8219422@N03/13233569265
+- dalat-cap-treo-robin: christian.vielma, by-sa 2.0, https://www.flickr.com/photos/28068719@N04/23925156259
+- dalat-thung-lung-tinh-yeu: upyernoz, by 2.0, https://www.flickr.com/photos/48600082269@N01/1297763970
+- dalat-dinh-1: nerdcoregirl, by-sa 2.0, https://www.flickr.com/photos/51352098@N00/3598909655
+- **dalat-cho-dem**
+  - Tiêu đề: Dalat night market. Vietnam. Jan 23, 2015
+  - Tác giả: CiaoHo
+  - Giấy phép: by 2.0
+  - License URL: https://creativecommons.org/licenses/by/2.0/
+  - Nguồn: https://www.flickr.com/photos/68109941@N03/16830749969
+  - File: dalat-cho-dem.jpg
+
