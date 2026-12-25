@@ -4,6 +4,7 @@ import { IonSpinner } from '@ionic/angular';
 
 import type { Place, PlaceCategory } from '../models/place.model';
 import { PlaceService } from '../services/place.service';
+import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
 
 const CATEGORY_LABEL: Record<PlaceCategory, string> = {
@@ -19,7 +20,7 @@ const DAYS: [string, string][] = [
   selector: 'app-place-detail',
   templateUrl: 'place-detail.page.html',
   styleUrls: ['place-detail.page.scss'],
-  imports: [NavComponent, RouterLink, IonSpinner],
+  imports: [NavComponent, IconComponent, RouterLink, IonSpinner],
 })
 export class PlaceDetailPage {
   private route = inject(ActivatedRoute);

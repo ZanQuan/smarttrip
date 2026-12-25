@@ -7,7 +7,9 @@ import { IonSpinner } from '@ionic/angular';
 import type { Trip, TripInput } from '../models/trip.model';
 import { TripViewService } from '../services/trip-view.service';
 import { TripService } from '../services/trip.service';
+import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
+import { cityImage } from '../utils/city-image';
 
 type State = 'created' | 'ongoing' | 'done';
 type Review = { rating: number; text: string };
@@ -18,13 +20,14 @@ const day = (offset: number) => new Date(Date.now() + offset * 86400000).toLocal
   selector: 'app-trips',
   templateUrl: 'trips.page.html',
   styleUrls: ['trips.page.scss'],
-  imports: [NavComponent, DatePipe, RouterLink, IonSpinner],
+  imports: [NavComponent, IconComponent, DatePipe, RouterLink, IonSpinner],
 })
 export class TripsPage {
   private trips = inject(TripService);
   private views = inject(TripViewService);
   private db = inject(Firestore);
   private router = inject(Router);
+  readonly cityImage = cityImage;
 
   readonly filters: { value: State | 'all'; label: string }[] = [
     { value: 'all', label: 'Tất cả' }, { value: 'created', label: 'Đã tạo' },

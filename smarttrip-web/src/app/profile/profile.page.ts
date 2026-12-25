@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { PREFERENCE_OPTIONS } from '../models/preference';
 import { AuthService } from '../services/auth.service';
 import { ThemeService, type Theme } from '../services/theme.service';
+import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
 
 type Notice = 'tripReminder' | 'budgetAlert' | 'groupUpdate';
@@ -14,7 +15,7 @@ type Notice = 'tripReminder' | 'budgetAlert' | 'groupUpdate';
   selector: 'app-profile',
   templateUrl: 'profile.page.html',
   styleUrls: ['profile.page.scss'],
-  imports: [NavComponent, RouterLink],
+  imports: [NavComponent, IconComponent, RouterLink],
 })
 export class ProfilePage {
   private auth = inject(AuthService);

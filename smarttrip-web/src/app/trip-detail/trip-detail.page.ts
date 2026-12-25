@@ -10,6 +10,7 @@ import type { Trip, TripItem } from '../models/trip.model';
 import { PlaceService } from '../services/place.service';
 import { TripViewService, type TripDay } from '../services/trip-view.service';
 import { TripService } from '../services/trip.service';
+import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
 import { checkDay } from '../utils/conflict';
 
@@ -22,7 +23,7 @@ const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   selector: 'app-trip-detail',
   templateUrl: 'trip-detail.page.html',
   styleUrls: ['trip-detail.page.scss'],
-  imports: [NavComponent, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, IonSpinner],
+  imports: [NavComponent, IconComponent, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, IonSpinner],
 })
 export class TripDetailPage {
   private route = inject(ActivatedRoute);

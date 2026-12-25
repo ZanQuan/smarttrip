@@ -24,7 +24,7 @@
 
       <div class="chips">
         @for (c of cities; track c) {
-          <button type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c); season.set('Theo khu vực')">
+          <button type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c); season.set('Theo khu vực'); c !== 'Nha Trang' && openCity(c)">
             {{ c }}
           </button>
         }
@@ -41,7 +41,7 @@
     <div class="dest-grid">
       @for (d of destinations; track d.name) {
         <article class="st-card dest" (click)="openCity(d.name)" style="cursor: pointer">
-          <div class="dest__img"><span>Ảnh {{ d.name }}</span></div>
+          <div class="dest__img" [style.background-image]="cityImage(d.name)"><span>{{ d.name }}</span></div>
           <h3 class="st-h3">{{ d.name }}</h3>
           <p class="st-muted">{{ d.desc }}</p>
         </article>

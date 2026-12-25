@@ -6,7 +6,7 @@
       <p class="st-eyebrow">Lịch sử &amp; cộng đồng</p>
       <h1 class="st-display">Lộ trình của tôi</h1>
     </div>
-    <a class="st-btn st-btn--primary" routerLink="/planner">+ Tạo lộ trình mới</a>
+    <a class="st-btn st-btn--primary" routerLink="/planner"><app-icon name="plus" [size]="18" /> Tạo lộ trình mới</a>
   </header>
 
   <div class="st-segment tabs">
@@ -21,7 +21,7 @@
   <div class="cards">
     @for (t of shown(); track t.tripId) {
       <section class="st-card card">
-        <div class="img">Ảnh {{ t.city }}</div>
+        <div class="img" [style.background-image]="cityImage(t.city, t.tripId)"><span>{{ t.city }}</span></div>
         <div class="line">
           <span class="st-pill" [class]="'st-pill ' + state(t)">{{ stateText(t) }}</span>
           <small>{{ t.startDate | date: 'dd' }}–{{ t.endDate | date: 'dd/MM/yyyy' }}</small>
@@ -30,13 +30,13 @@
         <small>{{ t.travelers }} người · {{ stops()[t.tripId] ?? 0 }} điểm dừng · {{ money(t.totalEstimatedCost) }}</small>
         <div class="actions">
           @if (state(t) === 'done') {
-            <button type="button" class="st-btn st-btn--soft grow" (click)="reviewing.set(t)">☆ Viết đánh giá</button>
-            <button type="button" class="st-btn st-btn--outline" title="Sao chép" [disabled]="busy()" (click)="copy(t)">⧉</button>
+            <button type="button" class="st-btn st-btn--soft grow" (click)="reviewing.set(t)"><app-icon name="star" [size]="18" /> Viết đánh giá</button>
+            <button type="button" class="st-btn st-btn--outline" title="Sao chép" [disabled]="busy()" (click)="copy(t)"><app-icon name="copy" [size]="18" /></button>
           } @else {
             <a class="st-btn st-btn--teal grow" [routerLink]="['/trips', t.tripId]">Mở lộ trình</a>
-            <button type="button" class="st-btn st-btn--outline" title="Sao chép nội dung" (click)="share(t)">⤴</button>
+            <button type="button" class="st-btn st-btn--outline" title="Sao chép nội dung" (click)="share(t)"><app-icon name="share" [size]="18" /></button>
           }
-          <button type="button" class="st-btn st-btn--outline del" title="Xóa" (click)="remove(t)">🗑</button>
+          <button type="button" class="st-btn st-btn--outline del" title="Xóa" (click)="remove(t)"><app-icon name="trash" [size]="18" /></button>
         </div>
       </section>
     } @empty {
@@ -49,9 +49,9 @@
       <div class="line"><h2 class="st-h2">Lộ trình mẫu từ cộng đồng</h2><small>Sao chép về để chỉnh theo ý bạn</small></div>
       @for (s of samples; track s.title) {
         <div class="st-card sample">
-          <div class="thumb">Ảnh</div>
+          <div class="thumb" [style.background-image]="cityImage(s.city, s.title)"></div>
           <div class="grow"><strong>{{ s.title }}</strong><small>{{ s.note }}</small></div>
-          <button type="button" class="st-btn st-btn--soft" [disabled]="busy()" (click)="useSample(s)">⧉ Sao chép</button>
+          <button type="button" class="st-btn st-btn--soft" [disabled]="busy()" (click)="useSample(s)"><app-icon name="copy" [size]="18" /> Sao chép</button>
         </div>
       }
     </section>
@@ -61,7 +61,7 @@
         <p class="st-eyebrow">Đánh giá chuyến đi · {{ r.title }}</p>
         <div>
           @for (n of [1, 2, 3, 4, 5]; track n) {
-            <button type="button" class="star" (click)="rating.set(n)">{{ n <= rating() ? '★' : '☆' }}</button>
+            <button type="button" class="star" (click)="rating.set(n)"><app-icon name="star" [size]="24" [filled]="n <= rating()" /></button>
           }
         </div>
         <textarea class="st-input" placeholder="Chia sẻ cảm nhận của bạn về chuyến đi"

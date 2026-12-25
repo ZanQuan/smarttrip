@@ -8,6 +8,7 @@ import type { Place, PlaceCategory } from '../models/place.model';
 import { PlaceService } from '../services/place.service';
 import { TripViewService } from '../services/trip-view.service';
 import { TripService } from '../services/trip.service';
+import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
 
 type Key = 'price' | 'distance' | 'rating';
@@ -20,7 +21,7 @@ const normalize = (s: string) =>
   selector: 'app-places',
   templateUrl: 'places.page.html',
   styleUrls: ['places.page.scss'],
-  imports: [NavComponent, RouterLink, IonSpinner],
+  imports: [NavComponent, IconComponent, RouterLink, IonSpinner],
 })
 export class PlacesPage {
   private placeService = inject(PlaceService);
@@ -83,6 +84,12 @@ export class PlacesPage {
 
   constructor() {
     void this.load();
+  }
+
+  // Ionic giữ lại trang cũ trong bộ nhớ, nên phải đọc lại ?city= mỗi lần vào trang.
+  ionViewWillEnter(): void {
+    const city = this.router.parseUrl(this.router.url).queryParamMap.get('city');
+    if (city && city !== this.city()) this.setCity(city);
   }
 
   async load(): Promise<void> {

@@ -41,7 +41,7 @@
       @for (p of filtered(); track p.placeId) {
         <button type="button" class="st-card card" [class.is-on]="current()?.placeId === p.placeId" (click)="pick(p)">
           <span class="img" [style.background-image]="image(p)">{{ p.name }}</span>
-          <span class="line"><strong>{{ p.name }}</strong><span>☆ {{ p.ratingCount ? p.ratingAvg : '–' }}</span></span>
+          <span class="line"><strong>{{ p.name }}</strong><span><app-icon name="star" [size]="14" /> {{ p.ratingCount ? p.ratingAvg : '–' }}</span></span>
           <small>{{ price(p) }} · {{ km(p) }} km · {{ hours(p) }}</small>
         </button>
       } @empty {
@@ -54,13 +54,13 @@
         <span class="img big" [style.background-image]="image(p)">{{ p.name }}</span>
         <div class="line">
           <h2 class="st-h2">{{ p.name }}</h2>
-          <button type="button" class="st-btn st-btn--outline" aria-label="Yêu thích" (click)="favorite(p)">♡</button>
+          <button type="button" class="st-btn st-btn--outline" aria-label="Yêu thích" (click)="favorite(p)"><app-icon name="heart" [size]="18" /></button>
         </div>
-        <p><span class="st-pill">{{ label(p) }}</span> ☆ {{ p.ratingCount ? p.ratingAvg : '–' }} · {{ p.ratingCount }} đánh giá</p>
+        <p><span class="st-pill">{{ label(p) }}</span> <app-icon name="star" [size]="14" /> {{ p.ratingCount ? p.ratingAvg : '–' }} · {{ p.ratingCount }} đánh giá</p>
         <p>Hôm nay: {{ hours(p) }}</p>
         <p>Giá tham khảo: {{ price(p) }}</p>
         <p>Cách trung tâm {{ km(p) }} km · thời gian khoảng {{ p.durationMinutes }} phút</p>
-        <button type="button" class="st-btn st-btn--primary st-btn--block" [disabled]="adding()" (click)="addToTrip(p)">+ Thêm vào Ngày 1</button>
+        <button type="button" class="st-btn st-btn--primary st-btn--block" [disabled]="adding()" (click)="addToTrip(p)"><app-icon name="plus" [size]="18" /> Thêm vào Ngày 1</button>
         @if (message()) { <p class="st-muted">{{ message() }}</p> }
         <a class="st-btn st-btn--soft st-btn--block" [routerLink]="['/places', p.placeId]">Xem chi tiết và đánh giá</a>
       </section>
