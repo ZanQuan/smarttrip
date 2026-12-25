@@ -4,6 +4,7 @@ import type { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
+  { path: 'share/:tripId', loadComponent: () => import('./share/share.page').then((m) => m.SharePage) },
   { path: 'map', canActivate: [latestTripGuard('map')], children: [] },
   { path: 'budget', canActivate: [latestTripGuard('budget')], children: [] },
   {

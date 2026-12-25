@@ -33,3 +33,11 @@
 .stop { color: var(--st-ink); }
 .st-segment { overflow-x: auto; }
 .st-segment button { flex: 1 0 auto; padding: 0 10px; white-space: nowrap; }
+
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+.stop { padding: 10px; }
+.stop small { margin-top: 4px; }
+.near .st-eyebrow { margin: 0 0 12px; }
+.near .chips { gap: 10px; margin: 0 0 12px; }
+.near .line { padding: 8px 0; }

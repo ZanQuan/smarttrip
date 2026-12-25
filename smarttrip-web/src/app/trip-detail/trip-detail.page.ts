@@ -1,3 +1,4 @@
+import { ShareService } from '../services/share.service';
 import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -34,6 +35,7 @@ export class TripDetailPage {
   places = signal<Place[]>([]);
   selected = signal(0);
   editing = signal('');
+  private sharing = inject(ShareService);
   shared = signal('');
   loading = signal(true);
   saving = signal(false);
@@ -138,15 +140,16 @@ export class TripDetailPage {
   }
 
   async share(): Promise<void> {
-    const text = [this.trip()?.title, ...this.days().flatMap((d) => [
-      `Ngày ${d.dayIndex}`,
-      ...d.items.map((i) => `${i.startTime} ${i.placeNameSnapshot}`),
-    ])].join('\n');
+    const t = this.trip();
+    if (!t) return;
     try {
-      await navigator.clipboard.writeText(text);
-      this.shared.set('Đã sao chép');
-    } catch {
-      this.shared.set('Không sao chép được');
+      await this.sharing.setPublic(t.tripId, true);
+      const url = location.origin + '/share/' + t.tripId;
+      if (navigator.share) await navigator.share({ title: t.title, url });
+      else await navigator.clipboard.writeText(url);
+      this.shared.set('1');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') alert('Không chia sẻ được lộ trình.');
     }
   }
 

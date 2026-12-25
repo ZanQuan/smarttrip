@@ -18,3 +18,10 @@ small { color: var(--st-gray); }
 @media (max-width: 1000px) {
   .layout { grid-template-columns: 1fr; }
 }
+
+
+.head select { margin-top: 10px; }
+aside.box .st-eyebrow { margin: 0 0 16px; }
+aside.box .st-label { margin: 18px 0 10px; }
+aside.box .chips { gap: 10px; margin-bottom: 0; }
+aside.box > .st-btn { margin-top: 20px; }
