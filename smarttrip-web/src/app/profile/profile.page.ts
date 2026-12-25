@@ -131,9 +131,9 @@ export class ProfilePage {
   async changePassword(): Promise<void> {
     try {
       await this.auth.resetPassword(this.email());
-      this.message.set('Đã gửi link đổi mật khẩu vào email.');
+      alert('Đã gửi link đổi mật khẩu tới ' + this.email() + '. Kiểm tra cả mục Spam.');
     } catch {
-      this.message.set('Không gửi được email.');
+      alert('Không gửi được email, thử lại sau ít phút.');
     }
   }
 

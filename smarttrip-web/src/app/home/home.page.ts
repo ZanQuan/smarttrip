@@ -55,14 +55,12 @@ export class HomePage {
   });
 
   openCity(name: string): void {
-    if (name === 'Đà Lạt') return void this.router.navigateByUrl('/places');
-    this.city.set(name);
-    this.season.set('Theo khu vực');
+    void this.router.navigate(['/places'], { queryParams: { city: name } });
   }
 
   openSample(title: string): void {
-    if (title.includes('Đà Lạt')) return void this.router.navigateByUrl('/planner');
-    alert('Khu vực này chưa có dữ liệu, hiện mới hỗ trợ Đà Lạt.');
+    const city = this.cities.find((c) => title.includes(c)) ?? 'Đà Lạt';
+    void this.router.navigate(['/planner'], { queryParams: { city } });
   }
 
   search(ev: Event): void {

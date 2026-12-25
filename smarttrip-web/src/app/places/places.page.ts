@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, arrayUnion, doc, updateDoc } from '@angular/fire/firestore';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonSpinner } from '@ionic/angular';
 
 import type { Place, PlaceCategory } from '../models/place.model';
@@ -45,6 +45,17 @@ export class PlacesPage {
   ];
 
   places = signal<Place[]>([]);
+  readonly cities = ['Đà Lạt', 'Đà Nẵng', 'Hội An', 'Phú Quốc'];
+  city = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('city') ?? 'Đà Lạt');
+
+  setCity(city: string): void {
+    this.city.set(city);
+    this.places.set([]);
+    this.picked.set(null);
+    this.loading.set(true);
+    this.error.set('');
+    void this.load();
+  }
   keyword = signal('');
   category = signal<PlaceCategory>('ATTRACTION');
   filters = signal<Partial<Record<Key, string>>>({});
@@ -76,7 +87,9 @@ export class PlacesPage {
 
   async load(): Promise<void> {
     try {
-      this.places.set(await this.placeService.search('Đà Lạt'));
+      const city = this.city();
+      const list = await this.placeService.search(city);
+      if (city === this.city()) this.places.set(list);
     } catch {
       this.error.set('Không tải được danh sách địa điểm.');
     } finally {
@@ -95,9 +108,12 @@ export class PlacesPage {
 
   km(p: Place): number {
     const rad = Math.PI / 180;
+    const all = this.places();
+    const cLat = all.reduce((s, x) => s + x.location.latitude, 0) / (all.length || 1);
+    const cLng = all.reduce((s, x) => s + x.location.longitude, 0) / (all.length || 1);
     const { latitude: lat, longitude: lng } = p.location;
-    const a = Math.sin(((lat - 11.9404) * rad) / 2) ** 2 +
-      Math.cos(11.9404 * rad) * Math.cos(lat * rad) * Math.sin(((lng - 108.4583) * rad) / 2) ** 2;
+    const a = Math.sin(((lat - cLat) * rad) / 2) ** 2 +
+      Math.cos(cLat * rad) * Math.cos(lat * rad) * Math.sin(((lng - cLng) * rad) / 2) ** 2;
     return Math.round(127420 * Math.asin(Math.sqrt(a))) / 10;
   }
 
@@ -139,6 +155,10 @@ export class PlacesPage {
     try {
       const [trip] = await this.trips.listMine();
       if (!trip) return void this.router.navigateByUrl('/planner');
+      if (!normalize(trip.city).includes(normalize(this.city()))) {
+        this.message.set('Chuyến mới nhất ở ' + trip.city + ', không thêm được địa điểm ở ' + this.city() + '.');
+        return;
+      }
       const days = await this.views.getDays(trip.tripId);
       const day = days[0];
       const last = day.items[day.items.length - 1];

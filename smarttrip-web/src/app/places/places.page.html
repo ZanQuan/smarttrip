@@ -4,7 +4,10 @@
   <header class="head">
     <div>
       <p class="st-eyebrow">Khám phá</p>
-      <h1 class="st-display">Địa điểm ở Đà Lạt</h1>
+      <h1 class="st-display">Địa điểm ở {{ city() }}</h1>
+      <select class="st-input" (change)="setCity($any($event.target).value)">
+        @for (c of cities; track c) { <option [value]="c" [selected]="c === city()">{{ c }}</option> }
+      </select>
     </div>
     <input class="st-input search" type="search" placeholder="Tìm theo tên địa điểm"
       (input)="keyword.set($any($event.target).value)" />

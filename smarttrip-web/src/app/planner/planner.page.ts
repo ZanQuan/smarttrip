@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
 import { AuthService } from '../services/auth.service';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -54,6 +55,27 @@ export class PlannerPage {
   ];
 
   readonly paces = ['Thư thả', 'Vừa phải', 'Dày đặc'];
+
+  readonly coords: Record<string, [number, number]> = {
+    'Đà Lạt': [11.9404, 108.4583], 'Đà Nẵng': [16.0544, 108.2022],
+    'Hội An': [15.8801, 108.338], 'Phú Quốc': [10.2899, 103.984],
+  };
+  readonly cityNames = Object.keys(this.coords);
+  private query = inject(ActivatedRoute).snapshot.queryParamMap.get('city') ?? '';
+  city = signal(this.query in this.coords ? this.query : 'Đà Lạt');
+
+  setCity(city: string): void {
+    this.city.set(city);
+    this.loadForecast();
+  }
+
+  private loadForecast(): void {
+    const city = this.city();
+    this.forecast.set({});
+    void this.weather.forecast(...this.coords[city]).then((f) => {
+      if (city === this.city()) this.forecast.set(f);
+    });
+  }
 
   startDate = signal(iso(inDays(1)));
   endDate = signal(iso(inDays(3)));
@@ -119,7 +141,7 @@ export class PlannerPage {
   constructor() {
     // Tọa độ trung tâm Đà Lạt
     void this.loadPreferences();
-    void this.weather.forecast(11.9404, 108.4583).then((f) => this.forecast.set(f));
+    this.loadForecast();
   }
 
   val(ev: Event): string {
@@ -158,8 +180,8 @@ export class PlannerPage {
     this.error.set('');
     try {
       const tripId = await this.trips.create({
-        title: `Đà Lạt ${days} ngày ${Math.max(days - 1, 0)} đêm`,
-        city: 'Đà Lạt',
+        title: `${this.city()} ${days} ngày ${Math.max(days - 1, 0)} đêm`,
+        city: this.city(),
         startDate: this.startDate(),
         endDate: this.endDate(),
         travelers: this.travelers(),
