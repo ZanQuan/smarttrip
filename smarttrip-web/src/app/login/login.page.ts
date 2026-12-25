@@ -62,9 +62,15 @@ export class LoginPage {
     return 'Mật khẩu cần tối thiểu 8 ký tự.';
   }
 
-  social(provider: string): void {
+  async social(provider: string): Promise<void> {
     this.notice.set('');
-    this.error.set(`Đăng nhập bằng ${provider} sẽ có ở phiên bản sau.`);
+    this.error.set('');
+    try {
+      await (provider === 'Google' ? this.auth.loginWithGoogle() : this.auth.loginWithFacebook());
+      await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/home');
+    } catch (e) {
+      this.error.set('Đăng nhập ' + provider + ' thất bại: ' + ((e as { code?: string }).code ?? 'lỗi không rõ'));
+    }
   }
 
   async forgot(): Promise<void> {
