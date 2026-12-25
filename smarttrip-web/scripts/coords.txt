@@ -1,0 +1,39 @@
+# Chọn từ kết quả OSM theo tên khớp rõ, chưa đối chiếu Google Maps
+Bánh căn Nhà Chung | 11.9364526, 108.438458
+Bảo tàng Lâm Đồng | 11.9405756, 108.4599038
+Khu du lịch cáp treo Đà Lạt | 11.9230389, 108.4434298
+Chợ Đà Lạt và Chợ đêm | 11.9418082, 108.4370967
+Chùa Linh Phước (Chùa Ve Chai) | 11.9442315, 108.4994508
+Dalat Wonder Resort | 11.8956162, 108.4145574
+Khu du lịch thác Datanla | 11.9012375, 108.4489764
+Dinh 1 (King Palace) | 11.9444549, 108.4698681
+Dinh III Bảo Đại | 11.9300468, 108.4296735
+Đồi Mộng Mơ | 11.9787695, 108.4454009
+Nhà thờ Domaine de Marie | 11.9496624, 108.430137
+Ga Đà Lạt | 11.941779, 108.4548465
+Grand Mercure Dalat Resort | 11.9454299, 108.4595471
+Hồ Tuyền Lâm | 11.8995542, 108.4372983
+Lẩu gà lá é Tao Ngộ | 11.9329283, 108.4459067
+MerPerle Dalat Hotel | 11.9410284, 108.4584351
+Moto Laurie Cafe & Bistro | 11.9326659, 108.4264109
+Shree Ganesha Indian Restaurant | 11.9413487, 108.4336746
+Terracotta Hotel & Resort Dalat | 11.895088, 108.4373968
+Thiền viện Trúc Lâm | 11.9041655, 108.4348512
+Thung lũng Tình Yêu | 11.9781853, 108.4499229
+Vườn hoa thành phố Đà Lạt | 11.9518581, 108.449438
+Bánh xèo Bà Dưỡng | 16.0588034, 108.2160349
+Sun World Ba Na Hills (Cầu Vàng) | 15.9956307, 107.9897217
+Bảo tàng Đà Nẵng | 16.0748319, 108.2239805
+Bảo tàng Mỹ thuật Đà Nẵng | 16.0712703, 108.2177449
+Brilliant Hotel | 16.0666727, 108.2247119
+Bún mắm Vân | 16.0667015, 108.2168708
+Bún chả cá 109 | 16.0743887, 108.2207958
+Furama Resort Đà Nẵng | 16.0397373, 108.2513983
+Đèo Hải Vân | 16.1874495, 108.1307217
+Mì Quảng 1A | 16.0723814, 108.2191279
+Mường Thanh Luxury Đà Nẵng | 16.053717, 108.2473363
+Hải sản Năm Đảnh | 16.1044234, 108.2535985
+Ngũ Hành Sơn | 16.0017096, 108.2596132
+Công viên suối khoáng nóng Núi Thần Tài | 15.9681262, 108.0196301
+Nhà hàng Thìa Gỗ | 16.0532123, 108.24153
+Bánh tráng cuốn thịt heo Trần | 16.0692226, 108.205109

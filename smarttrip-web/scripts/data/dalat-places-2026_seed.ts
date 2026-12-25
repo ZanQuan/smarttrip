@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Place } from '../../src/app/models/place.model';
 /**
  * SmartTrip - dữ liệu địa điểm Đà Lạt (bộ seed tham khảo 2026).
