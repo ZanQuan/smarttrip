@@ -14,7 +14,9 @@
           <label class="st-label">Điểm đến</label>
           <div class="st-input-icon">
             <app-icon name="pin" />
-            <input class="st-input" value="Đà Lạt, Lâm Đồng" readonly />
+            <select class="st-input" (change)="setCity($any($event.target).value)">
+              @for (c of cityNames; track c) { <option [value]="c" [selected]="c === city()">{{ c }}</option> }
+            </select>
           </div>
         </div>
 
@@ -135,7 +137,7 @@
           <div class="weather">
             <app-icon name="sun" [size]="24" />
             <div>
-              <strong>Đà Lạt · {{ rangeText() }}</strong>
+              <strong>{{ city() }} · {{ rangeText() }}</strong>
               <p class="st-muted">{{ weatherText() }}</p>
             </div>
           </div>
@@ -143,7 +145,7 @@
 
         <div class="st-alert st-alert--ok">
           <app-icon name="check" [size]="16" />
-          Dữ liệu địa điểm Đà Lạt đã sẵn sàng (thành phố thí điểm).
+          Dữ liệu địa điểm {{ city() }} đã sẵn sàng.
         </div>
       </aside>
     </div>

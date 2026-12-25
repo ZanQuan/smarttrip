@@ -21,3 +21,5 @@
 @media (max-width: 800px) {
   .layout, .two { grid-template-columns: 1fr; }
 }
+.links button { cursor: pointer; }
+.links button:hover { text-decoration: underline; }
