@@ -73,6 +73,7 @@ export class LoginPage {
     this.error.set('');
     if (this.mode() === 'register' && !this.form.controls.agree.value) {
       this.error.set('Bạn cần đồng ý với điều khoản trước khi tạo tài khoản.');
+      alert(this.error());
       return;
     }
     try {
@@ -80,6 +81,7 @@ export class LoginPage {
       await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/home');
     } catch (e) {
       this.error.set('Đăng nhập ' + provider + ' thất bại: ' + ((e as { code?: string }).code ?? 'lỗi không rõ'));
+      alert(this.error());
     }
   }
 

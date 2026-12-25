@@ -14,7 +14,7 @@
       <p class="st-muted">{{ t.startDate | date: 'dd/MM' }}–{{ t.endDate | date: 'dd/MM/yyyy' }} · {{ t.travelers }} người · Di chuyển ngày {{ day()?.dayIndex }}: {{ travel() }} phút</p>
     </div>
     <div class="actions">
-      <button type="button" class="st-btn st-btn--outline" (click)="share()">{{ shared() || 'Chia sẻ' }}</button>
+      <button type="button" class="st-btn st-btn--outline" [class.is-shared]="shared()" (click)="share()">Chia sẻ</button>
       <button type="button" class="st-btn st-btn--teal" [disabled]="saving() || !dirty().size" (click)="save()">✓ Lưu lộ trình</button>
     </div>
   </header>

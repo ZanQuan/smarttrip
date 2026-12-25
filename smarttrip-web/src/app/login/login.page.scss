@@ -206,3 +206,5 @@
 .terms { margin-top: 12px; font-size: 13px; }
 .terms summary { cursor: pointer; margin: 4px 0; font-weight: 600; color: var(--st-teal-dark); }
 .terms ol { margin: 6px 0; padding-left: 18px; color: var(--st-gray); }
+
+form > div, form > label, .terms { margin-top: 8px; margin-bottom: 8px; }

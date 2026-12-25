@@ -1,47 +1,76 @@
 <app-nav active="trips" title="Lộ trình của tôi" />
 
-<div class="st-body">
-  <div class="st-container">
-    <h1 class="st-display">Lộ trình của tôi</h1>
-    <a class="st-btn st-btn--primary new" routerLink="/planner">Tạo lộ trình mới</a>
+<div class="st-body"><div class="st-container">
+  <header class="head">
+    <div>
+      <p class="st-eyebrow">Lịch sử &amp; cộng đồng</p>
+      <h1 class="st-display">Lộ trình của tôi</h1>
+    </div>
+    <a class="st-btn st-btn--primary" routerLink="/planner">+ Tạo lộ trình mới</a>
+  </header>
 
-    @if (loading()) {
-      <div class="ion-text-center ion-padding">
-        <ion-spinner></ion-spinner>
-      </div>
-    } @else if (error()) {
-      <p>{{ error() }}</p>
-      <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
-    } @else {
-      <div class="cards">
-        @for (t of list(); track t.tripId) {
-          <section class="st-card box">
-            <h2 class="st-h2">{{ t.title }}</h2>
-            <p class="st-muted">
-              {{ t.city }} · {{ t.startDate | date: 'dd/MM/yyyy' }} - {{ t.endDate | date: 'dd/MM/yyyy' }}
-            </p>
-            <div>{{ t.totalDays }} ngày · {{ t.travelers }} người · {{ statusText(t) }}</div>
-            <div>Chi phí dự kiến: {{ money(t.totalEstimatedCost) }} / {{ money(t.budget) }}</div>
-
-            <div class="actions">
-              <a class="st-btn st-btn--teal" [routerLink]="['/trips', t.tripId]">Xem</a>
-              @if (confirmingId() === t.tripId) {
-                <button type="button" class="st-btn st-btn--outline danger"
-                  [disabled]="deletingId() === t.tripId" (click)="confirmDelete(t.tripId)">
-                  Xác nhận xóa
-                </button>
-                <button type="button" class="st-btn st-btn--outline" (click)="cancelDelete()">Hủy</button>
-              } @else {
-                <button type="button" class="st-btn st-btn--outline danger" (click)="askDelete(t.tripId)">
-                  Xóa
-                </button>
-              }
-            </div>
-          </section>
-        } @empty {
-          <p>Bạn chưa có chuyến đi nào. Hãy tạo lộ trình đầu tiên.</p>
-        }
-      </div>
+  <div class="st-segment tabs">
+    @for (f of filters; track f.value) {
+      <button type="button" [class.is-on]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }}</button>
     }
   </div>
-</div>
+
+  @if (loading()) { <ion-spinner></ion-spinner> }
+  @if (error()) { <p class="st-field-error">{{ error() }}</p> }
+
+  <div class="cards">
+    @for (t of shown(); track t.tripId) {
+      <section class="st-card card">
+        <div class="img">Ảnh {{ t.city }}</div>
+        <div class="line">
+          <span class="st-pill" [class]="'st-pill ' + state(t)">{{ stateText(t) }}</span>
+          <small>{{ t.startDate | date: 'dd' }}–{{ t.endDate | date: 'dd/MM/yyyy' }}</small>
+        </div>
+        <h2 class="st-h3">{{ t.title }}</h2>
+        <small>{{ t.travelers }} người · {{ stops()[t.tripId] ?? 0 }} điểm dừng · {{ money(t.totalEstimatedCost) }}</small>
+        <div class="actions">
+          @if (state(t) === 'done') {
+            <button type="button" class="st-btn st-btn--soft grow" (click)="reviewing.set(t)">☆ Viết đánh giá</button>
+            <button type="button" class="st-btn st-btn--outline" title="Sao chép" [disabled]="busy()" (click)="copy(t)">⧉</button>
+          } @else {
+            <a class="st-btn st-btn--teal grow" [routerLink]="['/trips', t.tripId]">Mở lộ trình</a>
+            <button type="button" class="st-btn st-btn--outline" title="Sao chép nội dung" (click)="share(t)">⤴</button>
+          }
+          <button type="button" class="st-btn st-btn--outline del" title="Xóa" (click)="remove(t)">🗑</button>
+        </div>
+      </section>
+    } @empty {
+      @if (!loading()) { <p class="st-muted">Chưa có lộ trình nào ở mục này.</p> }
+    }
+  </div>
+
+  <div class="bottom">
+    <section>
+      <div class="line"><h2 class="st-h2">Lộ trình mẫu từ cộng đồng</h2><small>Sao chép về để chỉnh theo ý bạn</small></div>
+      @for (s of samples; track s.title) {
+        <div class="st-card sample">
+          <div class="thumb">Ảnh</div>
+          <div class="grow"><strong>{{ s.title }}</strong><small>{{ s.note }}</small></div>
+          <button type="button" class="st-btn st-btn--soft" [disabled]="busy()" (click)="useSample(s)">⧉ Sao chép</button>
+        </div>
+      }
+    </section>
+
+    <section class="st-card review">
+      @if (reviewing(); as r) {
+        <p class="st-eyebrow">Đánh giá chuyến đi · {{ r.title }}</p>
+        <div>
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <button type="button" class="star" (click)="rating.set(n)">{{ n <= rating() ? '★' : '☆' }}</button>
+          }
+        </div>
+        <textarea class="st-input" placeholder="Chia sẻ cảm nhận của bạn về chuyến đi"
+          [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+        <button type="button" class="st-btn st-btn--teal st-btn--block" (click)="sendReview(r)">Đăng đánh giá</button>
+      } @else {
+        <p class="st-eyebrow">Đánh giá chuyến đi</p>
+        <p class="st-muted">Chọn “Viết đánh giá” ở một chuyến đã hoàn thành.</p>
+      }
+    </section>
+  </div>
+</div></div>
