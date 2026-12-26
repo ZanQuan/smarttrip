@@ -1,6 +1,10 @@
 import type { Place } from '../models/place.model';
 import type { TripItem } from '../models/trip.model';
 
+const DAY_START = 8 * 60 + 30;
+const MAX_LEG_KM = 15;   // quãng tối đa giữa 2 điểm liên tiếp
+const FULL_DAY = 300;    // điểm chơi từ 5 tiếng coi như cả ngày
+
 // đường bộ ≈ đường chim bay × 1,3
 function km(a: Place, b: Place) {
   const r = Math.PI / 180;
@@ -10,22 +14,22 @@ function km(a: Place, b: Place) {
   return 12742 * Math.asin(Math.sqrt(h)) * 1.3;
 }
 
-// ngày mưa: đổi điểm ngoài trời lấy điểm trong nhà của ngày khô
-function preferIndoor(chunks: Place[][], rainy: boolean[]) {
-  chunks.forEach((chunk, d) => {
-    if (!rainy[d]) return;
-    chunk.forEach((p, i) => {
-      if (p.isIndoor) return;
-      for (let e = 0; e < chunks.length; e++) {
-        if (rainy[e]) continue;
-        const j = chunks[e].findIndex((q) => q.isIndoor);
-        if (j >= 0) {
-          [chunk[i], chunks[e][j]] = [chunks[e][j], p];
-          return;
-        }
-      }
-    });
-  });
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toTime = (m: number) =>
+  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+// giờ bắt đầu sớm nhất hợp lệ, null nếu không xếp được
+function fit(p: Place, earliest: number, latest: number) {
+  let open = 0;
+  let close = 24 * 60;
+  if (p.openingHours) {
+    const week = Object.values(p.openingHours);
+    if (week.length < 7) return null;
+    open = Math.max(...week.map((h) => toMin(h.open)));
+    close = Math.min(...week.map((h) => toMin(h.close)));
+  }
+  const start = Math.ceil(Math.max(earliest, open) / 5) * 5;
+  return start <= latest && start + p.durationMinutes <= close ? start : null;
 }
 
 export function planTrip(places: Place[], days: number, travelers: number,
@@ -33,58 +37,39 @@ export function planTrip(places: Place[], days: number, travelers: number,
   const cap = budget / (travelers * days);
   const score = (p: Place) =>
     3 * p.tags.filter((t) => preferences.includes(t)).length +
-    2 * (p.ratingAvg / 5) + (cap > 0 && p.avgPriceVnd <= cap ? 1 : 0) +
-    (rainy.some(Boolean) && p.isIndoor ? 2.5 : 0);
-  const ranked = [...places].sort((a, b) => score(b) - score(a));
+    2 * (p.ratingAvg / 5) + (cap > 0 && p.avgPriceVnd <= cap ? 1 : 0);
 
-  const top = ranked.filter((p) => p.category === 'ATTRACTION').slice(0, 3 * days);
-  const food = ranked.filter((p) => p.category === 'RESTAURANT');
+  const sights = places.filter((p) => p.category === 'ATTRACTION');
+  const food = places.filter((p) => p.category === 'RESTAURANT');
+  const perDay = Math.min(3, Math.max(2, Math.ceil(sights.length / days)));
+  const usedSights = new Set<string>();
+  const eaten = new Map<string, number>(); // số lần đã ăn ở mỗi quán
 
-  // chia cụm: xếp theo góc quanh tâm rồi cắt thành từng ngày
-  const lat = top.reduce((s, p) => s + p.location.latitude, 0) / top.length;
-  const lng = top.reduce((s, p) => s + p.location.longitude, 0) / top.length;
-  const angle = (p: Place) => Math.atan2(p.location.latitude - lat, p.location.longitude - lng);
-  top.sort((a, b) => angle(a) - angle(b));
-
-  let start = 0;
-  const chunks = Array.from({ length: days }, (_, d) => {
-    const size = Math.floor(top.length / days) + (d < top.length % days ? 1 : 0);
-    return top.slice(start, (start += size));
-  });
-  preferIndoor(chunks, rainy);
-
-  return chunks.map((chunk) => {
-    const rest = [...chunk];
-
-    // đi điểm gần nhất tiếp theo
-    const route = rest.splice(0, 1);
-    while (rest.length) {
-      const last = route[route.length - 1];
-      rest.sort((a, b) => km(last, a) - km(last, b));
-      route.push(rest.shift()!);
-    }
-
-    const takeFood = () => {
-      if (!route.length || !food.length) return undefined;
-      food.sort((a, b) => km(route[0], a) - km(route[0], b));
-      return food.shift();
-    };
-    const lunch = takeFood();
-    const dinner = takeFood();
-
-    const slots: [Place | undefined, TripItem['session'], string][] = [
-      [route[0], 'MORNING', '08:30'],
-      [lunch, 'NOON', '11:45'],
-      [route[1], 'AFTERNOON', '14:00'],
-      [route[2], dinner ? 'AFTERNOON' : 'EVENING', dinner ? '16:00' : '18:30'],
-      [dinner, 'EVENING', '18:30'],
-    ];
-
-    let prev: Place | undefined;
+  return Array.from({ length: days }, (_, d) => {
     const items: TripItem[] = [];
-    for (const [p, session, startTime] of slots) {
-      if (!p) continue;
-      const distanceKm = prev ? Math.round(km(prev, p) * 10) / 10 : 0;
+    const today = new Set<string>();
+    let prev: Place | undefined;
+    let free = DAY_START;
+    let visited = 0;
+    let fullDay = false;
+
+    // chọn điểm tốt nhất còn kịp giờ rồi thêm vào lịch
+    const add = (pool: Place[], session: TripItem['session'],
+      from: number, latest: number, maxKm = MAX_LEG_KM) => {
+      const options = pool.flatMap((p) => {
+        const dist = prev ? Math.round(km(prev, p) * 10) / 10 : 0;
+        if (today.has(p.placeId) || dist > maxKm) return [];
+        const travel = Math.ceil((dist / 30) * 60);
+        const start = fit(p, Math.max(from, free + (prev ? travel + 10 : 0)), latest);
+        if (start === null) return [];
+        const rank = score(p) - dist * 0.3 - (eaten.get(p.placeId) ?? 0) * 10 +
+          (rainy[d] && p.isIndoor ? 2.5 : 0);
+        return [{ p, dist, travel, start, rank }];
+      }).sort((a, b) => b.rank - a.rank);
+      const best = options[0];
+      if (!best) return undefined;
+
+      const { p, dist, travel, start } = best;
       items.push({
         itemId: crypto.randomUUID(),
         placeId: p.placeId,
@@ -94,17 +79,45 @@ export function planTrip(places: Place[], days: number, travelers: number,
         lng: p.location.longitude,
         session,
         orderIndex: items.length,
-        startTime,
+        startTime: toTime(start),
         durationMinutes: p.durationMinutes,
         estimatedCost: p.avgPriceVnd * travelers,
         priority: 'MEDIUM',
         notes: '',
-        travelMinutes: Math.ceil((distanceKm / 30) * 60),
-        distanceKm,
+        travelMinutes: travel,
+        distanceKm: dist,
         conflicts: [],
       });
+      today.add(p.placeId);
+      free = start + p.durationMinutes;
       prev = p;
+      return p;
+    };
+
+    const visit = (session: TripItem['session'], from: number, latest: number) => {
+      const p = add(sights.filter((s) => !usedSights.has(s.placeId) &&
+        (!items.length || s.durationMinutes < FULL_DAY)), session, from, latest);
+      if (!p) return;
+      usedSights.add(p.placeId);
+      visited++;
+      if (p.durationMinutes >= FULL_DAY) fullDay = true;
+    };
+    const eat = (session: TripItem['session'], from: number, latest: number, maxKm?: number) => {
+      const p = add(food, session, from, latest, maxKm);
+      if (p) eaten.set(p.placeId, (eaten.get(p.placeId) ?? 0) + 1);
+    };
+
+    visit('MORNING', DAY_START, 10 * 60);
+    if (!fullDay) {
+      eat('NOON', 11 * 60 + 30, 13 * 60 + 30);
+      while (visited < perDay) {
+        const before = visited;
+        visit('AFTERNOON', 13 * 60 + 30, 16 * 60);
+        if (visited === before) break;
+      }
     }
+    // sau điểm chơi cả ngày được đi xa hơn để về thành phố ăn tối
+    eat('EVENING', 18 * 60, 20 * 60 + 30, fullDay ? 40 : MAX_LEG_KM);
     return items;
   });
 }
