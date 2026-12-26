@@ -58,6 +58,11 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
   },
   {
+  path: 'verify-phone',
+  canActivate: [authGuard],
+  loadComponent: () => import('./verify-phone/verify-phone.page').then((m) => m.VerifyPhonePage),
+},
+  {
     path: 'forgot-password',
     loadComponent: () =>
       import('./forgot-password/forgot-password.page').then((m) => m.ForgotPasswordPage),
