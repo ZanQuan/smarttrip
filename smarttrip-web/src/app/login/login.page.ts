@@ -31,7 +31,7 @@ export class LoginPage {
   notice = signal('');
 
   form = this.fb.nonNullable.group({
-    name: ['', [Validators.required]],
+    name: [''],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
     confirm: [''],
@@ -49,7 +49,7 @@ export class LoginPage {
 
     const name = this.form.controls.name;
     if (value === 'register') {
-      name.setValidators([Validators.required]);
+      name.setValidators([Validators.required, Validators.pattern(/^\s*\S.{0,48}\S\s*$/)]);
     } else {
       name.clearValidators();
     }
@@ -63,7 +63,7 @@ export class LoginPage {
   fieldError(field: Field): string {
     const c = this.form.controls[field];
     if (!(this.submitted() || c.touched) || c.valid) return '';
-    if (field === 'name') return 'Vui lòng nhập họ và tên.';
+    if (field === 'name') return 'Họ tên phải từ 2 đến 50 ký tự.';
     if (field === 'email') return 'Email chưa đúng định dạng, ví dụ ten@gmail.com.';
     return 'Mật khẩu cần tối thiểu 8 ký tự.';
   }

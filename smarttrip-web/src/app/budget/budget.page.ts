@@ -24,11 +24,13 @@ const FROM_PLACE: Record<string, ExpenseCategory> = {
   HOTEL: 'STAY', ACCOMMODATION: 'STAY', RESTAURANT: 'FOOD', CAFE: 'FOOD', ATTRACTION: 'TICKET',
 };
 
+import { OfflineComponent } from '../shared/offline.component';
+
 @Component({
   selector: 'app-budget',
   templateUrl: 'budget.page.html',
   styleUrls: ['budget.page.scss'],
-  imports: [NavComponent, RouterLink, IonSpinner],
+  imports: [NavComponent, RouterLink, IonSpinner, OfflineComponent],
 })
 export class BudgetPage {
   private trips = inject(TripService);

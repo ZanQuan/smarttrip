@@ -59,7 +59,8 @@
             <label class="st-label">Số người</label>
             <div class="stepper">
               <button type="button" class="st-btn st-btn--outline" aria-label="Giảm" (click)="step(-1)"><app-icon name="minus" [size]="18" /></button>
-              <strong>{{ travelers() }}</strong>
+              <input class="st-input" type="number" min="1" max="50" aria-label="Số người" style="width: 72px; text-align: center"
+                [value]="travelers()" (change)="onTravelers($event)" />
               <button type="button" class="st-btn st-btn--outline" aria-label="Tăng" (click)="step(1)"><app-icon name="plus" [size]="18" /></button>
             </div>
           </div>
@@ -78,6 +79,9 @@
               <div class="st-field-error">{{ errors().budget }}</div>
             } @else {
               <div class="st-muted per">{{ perPersonText() }}</div>
+              @if (lowBudget()) {
+                <div class="st-field-error">Ngân sách thấp (dưới 200.000đ/người/ngày), lộ trình có thể vượt chi phí.</div>
+              }
             }
           </div>
         </div>
@@ -115,7 +119,7 @@
           {{ loading() ? 'Đang tạo lộ trình...' : 'Tạo lộ trình tự động' }}
         </button>
         <p class="st-muted note">
-          Nút bị khóa và hiện lỗi dưới ô nhập khi: thiếu điểm đến, ngày về nhỏ hơn ngày đi, hoặc ngân sách là số âm.
+          Nút bị khóa và hiện lỗi dưới ô nhập khi: thiếu điểm đến, ngày về nhỏ hơn ngày đi, hoặc ngân sách bằng 0 hay là số âm.
         </p>
       </form>
 

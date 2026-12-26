@@ -1,6 +1,7 @@
 <app-nav active="budget" title="Ngân sách" />
 
 <div class="st-body"><div class="st-container">
+<app-offline (retry)="load()" />
 @if (loading()) {
   <ion-spinner></ion-spinner>
 } @else if (error()) {
@@ -19,16 +20,16 @@
     </nav>
   </header>
 
-  @if (alertsOn() && t.totalEstimatedCost > t.budget) {
+  @if (alertsOn() && t.budget > 0 && t.totalEstimatedCost > t.budget) {
     <div class="st-alert"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; flex-shrink: 0;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Chi phí dự kiến vượt ngân sách {{ money(t.totalEstimatedCost - t.budget) }}.</div>
   }
-  @if (alertsOn() && spent() > t.budget) {
+  @if (alertsOn() && t.budget > 0 && spent() > t.budget) {
     <div class="st-alert"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; flex-shrink: 0;" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Đã chi vượt ngân sách {{ money(spent() - t.budget) }}.</div>
   }
 
   <div class="stats">
     <div class="st-card stat">
-      <span class="st-muted">Ngân sách ban đầu</span><b>{{ money(t.budget) }}</b>
+      <span class="st-muted">Ngân sách ban đầu</span><b>{{ t.budget > 0 ? money(t.budget) : 'Chưa đặt hạn mức' }}</b>
     </div>
     <div class="st-card stat">
       <span class="st-muted">Chi phí dự kiến</span><b>{{ money(t.totalEstimatedCost) }}</b>
@@ -40,7 +41,7 @@
     </div>
     <div class="st-card stat">
       <span class="st-muted">Còn lại so với ngân sách</span>
-      <b [class]="t.budget >= spent() ? 'pos' : 'neg'">{{ money(t.budget - spent()) }}</b>
+      <b [class]="t.budget === 0 || t.budget >= spent() ? 'pos' : 'neg'">{{ t.budget > 0 ? money(t.budget - spent()) : '–' }}</b>
     </div>
   </div>
 

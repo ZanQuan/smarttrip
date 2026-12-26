@@ -2,6 +2,7 @@
 
 <div class="st-body">
   <div class="st-container home">
+    <app-offline (retry)="reload()" />
     <section class="hero">
       <p class="st-eyebrow">Xin chào, {{ firstName() }}</p>
       <h1 class="st-display">Bạn muốn đi đâu tiếp theo?</h1>
@@ -93,4 +94,3 @@
     </div>
   </div>
 </div>
-

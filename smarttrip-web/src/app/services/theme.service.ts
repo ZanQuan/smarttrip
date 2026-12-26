@@ -12,7 +12,7 @@ export class ThemeService {
   }
 
   current(): Theme {
-    return (localStorage.getItem('theme') as Theme | null) ?? 'system';
+    return (localStorage.getItem('theme') as Theme | null) ?? 'light';
   }
 
   set(theme: Theme): void {

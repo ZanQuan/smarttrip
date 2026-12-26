@@ -12,7 +12,7 @@ import { NavComponent } from '../shared/nav.component';
 import { cityImage } from '../utils/city-image';
 
 type State = 'created' | 'ongoing' | 'done';
-type Review = { rating: number; text: string };
+type Review = { rating: number; text: string; images: string[] };
 
 const day = (offset: number) => new Date(Date.now() + offset * 86400000).toLocaleDateString('en-CA');
 
@@ -47,6 +47,7 @@ export class TripsPage {
   reviewing = signal<Trip | null>(null);
   rating = signal(4);
   text = signal('');
+  images = signal<string[]>([]);
 
   shown = computed(() =>
     this.list().filter((t) => this.filter() === 'all' || this.state(t) === this.filter()));
@@ -113,11 +114,55 @@ export class TripsPage {
     });
   }
 
+  reviewOf(t: Trip): Review | undefined {
+    const r = (t as Trip & { review?: Partial<Review> }).review;
+    return r?.rating ? { rating: r.rating, text: r.text ?? '', images: r.images ?? [] } : undefined;
+  }
+
+  openReview(t: Trip): void {
+    const old = this.reviewOf(t);
+    this.rating.set(old?.rating ?? 4);
+    this.text.set(old?.text ?? '');
+    this.images.set(old?.images ?? []);
+    this.reviewing.set(t);
+  }
+
+  // Ảnh được thu nhỏ rồi lưu thẳng vào Firestore, không cần bật Storage
+  async pickPhotos(input: HTMLInputElement): Promise<void> {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    for (const file of files) {
+      if (this.images().length >= 3) return alert('Tối đa 3 ảnh.');
+      if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+        alert(`${file.name}: chỉ nhận ảnh tối đa 5 MB.`);
+        continue;
+      }
+      try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 800 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL('image/jpeg', 0.7);
+        this.images.update((list) => [...list, data]);
+      } catch {
+        alert(`${file.name}: không đọc được ảnh.`);
+      }
+    }
+  }
+
+  removePhoto(index: number): void {
+    this.images.update((list) => list.filter((_, i) => i !== index));
+  }
+
   async sendReview(t: Trip): Promise<void> {
-    const review: Review = { rating: this.rating(), text: this.text().trim() };
+    const review: Review = {
+      rating: this.rating(), text: this.text().trim().slice(0, 500), images: this.images(),
+    };
     try {
       await updateDoc(doc(this.db, 'trips', t.tripId), { review });
-      this.text.set('');
+      this.list.update((list) => list.map((x) => (x.tripId === t.tripId ? { ...x, review } : x)));
       this.reviewing.set(null);
       alert('Đã đăng đánh giá.');
     } catch {

@@ -7,12 +7,14 @@ import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
 import { cityImage } from '../utils/city-image';
 
+import { OfflineComponent } from '../shared/offline.component';
+
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   host: { class: 'ion-page' },
-  imports: [RouterLink, NavComponent, IconComponent],
+  imports: [RouterLink, NavComponent, IconComponent, OfflineComponent],
 })
 export class HomePage {
   private auth = inject(AuthService);
@@ -56,6 +58,10 @@ export class HomePage {
     const name = (this.user()?.displayName ?? '').trim();
     return name ? name.split(/\s+/).pop()! : 'bạn';
   });
+
+  reload(): void {
+    location.reload();
+  }
 
   openCity(name: string): void {
     void this.router.navigate(['/places'], { queryParams: { city: name } });
