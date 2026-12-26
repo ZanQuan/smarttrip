@@ -35,6 +35,7 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
   private layer = L.layerGroup();
   private router = inject(RouteService);
   private drawId = 0;
+  private dots = new Map<string, L.CircleMarker>();
   route = signal<Route | null>(null);
 
   readonly tripId = inject(ActivatedRoute).snapshot.paramMap.get('tripId') ?? '';
@@ -124,6 +125,15 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
   selectStop(index: number): void {
     this.stop.set(index);
     this.draw(false);
+    const item = this.items()[index];
+    if (item) this.map?.panTo([item.lat, item.lng]);
+  }
+
+  showPlace(placeId: string): void {
+    const dot = this.dots.get(placeId);
+    if (!dot) return;
+    this.map?.setView(dot.getLatLng(), 16);
+    dot.openPopup();
   }
 
   selectKind(kind: Kind): void {
@@ -163,12 +173,14 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
 
   private draw(fit: boolean): void {
     this.layer.clearLayers();
+    this.dots.clear();
     if (!this.map) return;
     const points = this.items().map((i) => L.latLng(i.lat, i.lng));
 
     void this.drawRoute(points);
     points.forEach((point, idx) => {
       L.marker(point, {
+        zIndexOffset: idx === this.stop() ? 1000 : 0,
         icon: L.divIcon({
           className: 'num-marker',
           html: `<span>${idx + 1}</span>`,
@@ -180,9 +192,10 @@ export class TripMapPage implements AfterViewInit, OnDestroy {
         .addTo(this.layer);
     });
     this.nearby().forEach((n) => {
-      L.circleMarker([n.place.location.latitude, n.place.location.longitude], {
-        radius: 7, color: '#fff', weight: 2, fillColor: '#b4532c', fillOpacity: 1,
-      }).addTo(this.layer);
+      const dot = L.circleMarker([n.place.location.latitude, n.place.location.longitude], {
+        radius: 9, color: '#fff', weight: 2, fillColor: '#b4532c', fillOpacity: 1,
+      }).bindPopup(document.createTextNode(n.place.name) as unknown as HTMLElement).addTo(this.layer);
+      this.dots.set(n.place.placeId, dot);
     });
     if (fit && points.length) {
       this.map.fitBounds(L.latLngBounds(points), { padding: [60, 60], maxZoom: 16 });

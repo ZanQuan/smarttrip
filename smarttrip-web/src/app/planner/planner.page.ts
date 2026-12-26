@@ -106,10 +106,22 @@ export class PlannerPage {
       out.dates = 'Chuyến đi tối đa 14 ngày.';
     }
     if (this.budget() < 0) out.budget = 'Ngân sách không được là số âm.';
+    else if (this.budget() === 0) out.budget = 'Chưa đặt hạn mức, vui lòng nhập ngân sách.';
     return out;
   });
 
   valid = computed(() => !this.errors().dates && !this.errors().budget);
+
+  lowBudget = computed(() => {
+    const d = this.days();
+    return d > 0 && this.budget() > 0 && this.budget() / (this.travelers() * d) < 200000;
+  });
+
+  onTravelers(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    this.travelers.set(Math.min(50, Math.max(1, Math.floor(Number(input.value)) || 1)));
+    input.value = String(this.travelers());
+  }
 
   budgetText = computed(() => this.budget().toLocaleString('vi-VN'));
 
@@ -149,7 +161,7 @@ export class PlannerPage {
   }
 
   step(delta: number): void {
-    this.travelers.update((n) => Math.min(20, Math.max(1, n + delta)));
+    this.travelers.update((n) => Math.min(50, Math.max(1, n + delta)));
   }
 
   onBudget(ev: Event): void {

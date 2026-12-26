@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
-import { Firestore, doc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, updateDoc, arrayRemove } from '@angular/fire/firestore';
 import { Router, RouterLink } from '@angular/router';
 
 import { PREFERENCE_OPTIONS } from '../models/preference';
@@ -38,7 +38,7 @@ export class ProfilePage {
   selected = signal<string[]>([]);
   mode = signal<Theme>('light');
   settings = signal<Record<Notice, boolean>>({ tripReminder: true, budgetAlert: true, groupUpdate: false });
-  favorites = signal(0);
+  favorites = signal<{ id: string; name: string; city: string }[]>([]);
   saving = signal(false);
   message = signal('');
 
@@ -61,11 +61,30 @@ export class ProfilePage {
       this.verified.set(user.emailVerified);
       this.avatar.set(p?.['avatar'] ?? '');
       this.selected.set(p?.['defaultPreferences'] ?? []);
-      this.favorites.set(p?.['favoritePlaceIds']?.length ?? 0);
+      void this.loadFavorites(p?.['favoritePlaceIds'] ?? []);
       this.settings.update((s) => ({ ...s, ...p?.['notifySettings'] }));
       this.mode.set(this.theme.current());
     } catch {
       this.message.set('Không tải được hồ sơ.');
+    }
+  }
+
+  private async loadFavorites(ids: string[]): Promise<void> {
+    const results = await Promise.allSettled(ids.map((id) => getDoc(doc(this.db, 'places', id))));
+    this.favorites.set(results.flatMap((r, i) =>
+      r.status === 'fulfilled' && r.value.exists()
+        ? [{ id: ids[i], name: r.value.data()['name'], city: r.value.data()['city'] }]
+        : []));
+  }
+
+  async removeFavorite(id: string): Promise<void> {
+    const user = this.fireAuth.currentUser;
+    if (!user) return;
+    try {
+      await updateDoc(doc(this.db, 'users', user.uid), { favoritePlaceIds: arrayRemove(id) });
+      this.favorites.update((list) => list.filter((f) => f.id !== id));
+    } catch {
+      this.message.set('Không bỏ yêu thích được.');
     }
   }
 
@@ -112,7 +131,10 @@ export class ProfilePage {
   async save(): Promise<void> {
     const user = this.fireAuth.currentUser;
     const displayName = this.name().trim();
-    if (!user || !displayName) return this.message.set('Vui lòng nhập tên.');
+    if (!user) return;
+    if (displayName.length < 2 || displayName.length > 50) {
+      return this.message.set('Họ tên phải từ 2 đến 50 ký tự.');
+    }
     this.saving.set(true);
     try {
       await this.auth.saveProfile({ displayName, defaultPreferences: this.selected(), theme: this.mode() });
@@ -151,6 +173,7 @@ export class ProfilePage {
   }
 
   async logout(): Promise<void> {
+    if (!window.confirm('Bạn có chắc muốn đăng xuất?')) return;
     await this.auth.logout();
     await this.router.navigateByUrl('/login');
   }

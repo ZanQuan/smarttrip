@@ -54,7 +54,8 @@
             }
           </div>
           @for (n of nearby(); track n.place.placeId) {
-            <div class="line">
+            <div class="line" role="button" tabindex="0" style="cursor: pointer"
+              (click)="showPlace(n.place.placeId)" (keydown.enter)="showPlace(n.place.placeId)">
               <span>{{ n.place.name }}</span><span class="st-muted">{{ meters(n.km) }}</span>
             </div>
           } @empty {

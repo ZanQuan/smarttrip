@@ -91,16 +91,18 @@
 
       <section class="st-card box">
         <p class="st-eyebrow">Chi phí ước tính</p>
-        <p class="total"><b>{{ money(totalCost()) }}</b> <span class="st-muted">/ {{ money(t.budget) }}</span></p>
-        <progress [value]="totalCost()" [max]="t.budget"></progress>
-        <p class="st-muted">{{ totalCost() > t.budget ? 'Vượt' : 'Còn lại' }} {{ money(abs(t.budget - totalCost())) }}. Ngày {{ day()?.dayIndex }}: {{ money(dayCost()) }}.</p>
+        <p class="total"><b>{{ money(totalCost()) }}</b> <span class="st-muted">/ {{ t.budget > 0 ? money(t.budget) : 'Chưa đặt hạn mức' }}</span></p>
+        @if (t.budget > 0) {
+          <progress [value]="totalCost()" [max]="t.budget"></progress>
+        }
+        <p class="st-muted">@if (t.budget > 0) { {{ totalCost() > t.budget ? 'Vượt' : 'Còn lại' }} {{ money(abs(t.budget - totalCost())) }}. } Ngày {{ day()?.dayIndex }}: {{ money(dayCost()) }}.</p>
         <a class="st-btn st-btn--soft st-btn--block" [routerLink]="['/trips', t.tripId, 'budget']">Xem ngân sách chi tiết</a>
       </section>
 
       <section class="st-card box">
         <p class="st-eyebrow">Kiểm tra lộ trình</p>
         <p><app-icon [name]="farCount() ? 'alert' : 'check'" [size]="16" /> {{ farCount() ? farCount() + ' chặng xa hơn 10 km' : 'Khoảng cách các điểm hợp lý' }}</p>
-        <p><app-icon [name]="totalCost() > t.budget ? 'alert' : 'check'" [size]="16" /> {{ totalCost() > t.budget ? 'Vượt ngân sách' : 'Không vượt ngân sách' }}</p>
+        <p><app-icon [name]="t.budget > 0 && totalCost() > t.budget ? 'alert' : 'check'" [size]="16" /> {{ t.budget === 0 ? 'Chưa đặt hạn mức' : totalCost() > t.budget ? 'Vượt ngân sách' : 'Không vượt ngân sách' }}</p>
         <p><app-icon [name]="conflictCount() ? 'alert' : 'check'" [size]="16" /> {{ conflictCount() ? conflictCount() + ' xung đột giờ cần xử lý' : 'Không xung đột giờ' }}</p>
       </section>
 

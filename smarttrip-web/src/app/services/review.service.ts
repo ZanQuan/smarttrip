@@ -29,6 +29,7 @@ export class ReviewService {
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       throw new Error('Điểm đánh giá từ 1 đến 5');
     }
+    if (comment.trim().length > 500) throw new Error('Nhận xét tối đa 500 ký tự');
     const user = this.user;
     const reviewId = `${placeId}_${user.uid}`;
     await setDoc(doc(this.db, 'reviews', reviewId), {

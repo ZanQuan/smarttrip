@@ -116,7 +116,7 @@ export class AuthService {
       defaultPreferences: [],
       favoritePlaceIds: [],
       language: 'vi',
-      theme: 'system',
+      theme: 'light',
       notifySettings: { tripReminder: true, shareInvite: true, groupUpdate: true },
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),

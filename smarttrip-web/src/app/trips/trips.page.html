@@ -28,9 +28,28 @@
         </div>
         <h2 class="st-h3">{{ t.title }}</h2>
         <small>{{ t.travelers }} người · {{ stops()[t.tripId] ?? 0 }} điểm dừng · {{ money(t.totalEstimatedCost) }}</small>
+        @if (reviewOf(t); as rv) {
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--st-border)">
+            <div aria-label="Số sao đã đánh giá">
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <app-icon name="star" [size]="16" [filled]="n <= rv.rating" />
+              }
+            </div>
+            @if (rv.text) {
+              <p style="margin: 6px 0; max-height: 96px; overflow-y: auto; font-size: 13px; overflow-wrap: anywhere">{{ rv.text }}</p>
+            }
+            @if (rv.images.length) {
+              <div style="display: flex; gap: 6px">
+                @for (img of rv.images; track $index) {
+                  <img [src]="img" alt="Ảnh chuyến đi" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px" />
+                }
+              </div>
+            }
+          </div>
+        }
         <div class="actions">
           @if (state(t) === 'done') {
-            <button type="button" class="st-btn st-btn--soft grow" (click)="reviewing.set(t)"><app-icon name="star" [size]="18" /> Viết đánh giá</button>
+            <button type="button" class="st-btn st-btn--soft grow" (click)="openReview(t)"><app-icon name="star" [size]="18" /> {{ reviewOf(t) ? 'Sửa đánh giá' : 'Viết đánh giá' }}</button>
             <button type="button" class="st-btn st-btn--outline" title="Sao chép" [disabled]="busy()" (click)="copy(t)"><app-icon name="copy" [size]="18" /></button>
           } @else {
             <a class="st-btn st-btn--teal grow" [routerLink]="['/trips', t.tripId]">Mở lộ trình</a>
@@ -65,7 +84,19 @@
           }
         </div>
         <textarea class="st-input" placeholder="Chia sẻ cảm nhận của bạn về chuyến đi"
-          [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+          maxlength="500" [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+        <p class="st-muted">{{ text().length }}/500 ký tự</p>
+        <label class="st-btn st-btn--outline st-btn--block">Thêm ảnh ({{ images().length }}/3)
+          <input type="file" accept="image/*" multiple hidden (change)="pickPhotos($any($event.target))" />
+        </label>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0">
+          @for (img of images(); track $index) {
+            <button type="button" (click)="removePhoto($index)" aria-label="Xóa ảnh" title="Bấm để xóa ảnh"
+              style="padding: 0; border: 0; background: none; cursor: pointer">
+              <img [src]="img" alt="Ảnh chuyến đi" style="width: 72px; height: 72px; object-fit: cover; border-radius: 10px" />
+            </button>
+          }
+        </div>
         <button type="button" class="st-btn st-btn--teal st-btn--block" (click)="sendReview(r)">Đăng đánh giá</button>
       } @else {
         <p class="st-eyebrow">Đánh giá chuyến đi</p>
