@@ -10,5 +10,5 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   await auth.authStateReady(); // chờ Firebase khôi phục phiên
   return auth.currentUser
     ? true
-    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+    : router.createUrlTree(['/auth'], { queryParams: { returnUrl: state.url } });
 };
