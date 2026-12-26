@@ -7,7 +7,7 @@ import {
 
 import type { Trip, TripInput, TripStatus } from '../models/trip.model';
 import { checkDay } from '../utils/conflict';
-import { planTrip } from '../utils/planner';
+import { fitPlan } from '../utils/fit-plan';
 
 import { PlaceService } from './place.service';
 import { WeatherService, type WeatherSummary } from './weather.service';
@@ -29,6 +29,12 @@ export class TripService {
     const start = Date.parse(input.startDate);
     const totalDays = (Date.parse(input.endDate) - start) / 86400000 + 1;
     if (!(totalDays >= 1 && totalDays <= 14)) throw new Error('Chuyến đi phải từ 1 đến 14 ngày');
+
+    // vượt ngân sách thì fitPlan báo lỗi, chưa ghi gì vào database
+    const places = await this.places.search(input.city);
+    if (places.length) {
+      fitPlan(places, totalDays, input.travelers, input.budget, input.preferences);
+    }
 
     const user = this.user;
     const ref = doc(collection(this.db, 'trips'));
@@ -66,7 +72,7 @@ export class TripService {
   }
 
   async generate(tripId: string): Promise<{
-    plan: ReturnType<typeof planTrip>;
+    plan: ReturnType<typeof fitPlan>;
     weather: (WeatherSummary | null)[];
     total: number;
     overBudget: boolean;
@@ -82,8 +88,14 @@ export class TripService {
     const forecast = await this.weather.forecast(latitude, longitude);
     const weather = dates.map((d) => forecast[d] ?? null);
 
-    const plan = planTrip(places, trip.totalDays, trip.travelers, trip.budget,
-      trip.preferences, weather.map((w) => (w?.rainProb ?? 0) >= 0.6));
+    const rainy = weather.map((w) => (w?.rainProb ?? 0) >= 0.6);
+    let plan: ReturnType<typeof fitPlan>;
+    try {
+      plan = fitPlan(places, trip.totalDays, trip.travelers, trip.budget, trip.preferences, rainy);
+    } catch {
+      // ưu tiên trong nhà làm vượt ngân sách thì bỏ qua thời tiết
+      plan = fitPlan(places, trip.totalDays, trip.travelers, trip.budget, trip.preferences);
+    }
 
     const byId = new Map(places.map((p) => [p.placeId, p]));
     plan.forEach((items, i) => checkDay(items, dates[i], byId));
@@ -129,7 +141,9 @@ export class TripService {
     const batch = writeBatch(this.db);
     days.forEach((d) => batch.delete(d.ref));
     expenses.forEach((d) => batch.delete(d.ref));
+    batch.delete(doc(this.db, 'publicTrips', tripId)); // xóa luôn bản công khai
     batch.delete(ref);
     await batch.commit();
   }
+
 }

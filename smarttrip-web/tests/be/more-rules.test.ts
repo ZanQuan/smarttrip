@@ -23,6 +23,8 @@ beforeEach(async () => {
     await setDoc(doc(db, 'places/hidden'), { status: 'HIDDEN' });
     await setDoc(doc(db, 'trips/private'), trip);
     await setDoc(doc(db, 'trips/public'), { ...trip, isPublic: true, isTemplate: true });
+
+    await setDoc(doc(db, 'publicTrips/public'), { ownerId: 'owner' });
     await setDoc(doc(db, 'trips/private/days/day_1'), { items: [] });
     await setDoc(doc(db, 'trips/private/expenses/e1'), { amount: 1000 });
     await setDoc(doc(db, 'trips/public/expenses/e1'), { amount: 1000 });
@@ -37,11 +39,11 @@ const review = (uid: string, rating: number) => ({ userId: uid, placeId: 'p', ra
 describe('Ma trận phân quyền', () => {
   it('BE-SEC-RBAC-01: Guest đọc địa điểm và mẫu công khai', async () => {
     await assertSucceeds(getDoc(doc(guest(), 'places/active')));
-    await assertSucceeds(getDoc(doc(guest(), 'trips/public')));
+    await assertSucceeds(getDoc(doc(guest(), 'publicTrips/public')));
   });
   it('BE-SEC-RBAC-02: Member đọc địa điểm và mẫu công khai', async () => {
     await assertSucceeds(getDoc(doc(as('other'), 'places/active')));
-    await assertSucceeds(getDoc(doc(as('other'), 'trips/public')));
+    await assertSucceeds(getDoc(doc(as('other'), 'publicTrips/public')));
   });
   it('BE-SEC-RBAC-07: Guest không tạo được lộ trình', () =>
     assertFails(addDoc(collection(guest(), 'trips'), trip)));
@@ -81,10 +83,7 @@ describe('Ràng buộc dữ liệu và riêng tư', () => {
   it('BE-YC7-BUD-03: người ngoài không đọc khoản chi', () => assertFails(getDoc(doc(as('other'), 'trips/private/expenses/e1'))));
   it('BE-YC7-SPLIT-09: chủ chuyến ghi khoản chi được', () => assertSucceeds(setDoc(doc(as('owner'), 'trips/private/expenses/e2'), { amount: 5 })));
   it('BE-YC8-SHARE-02: trip công khai không lộ khoản chi', () => assertFails(getDoc(doc(as('other'), 'trips/public/expenses/e1'))));
-  it('BE-YC8-SHARE-05: trip công khai không lộ sharedWith', async () => {
-    const snap = await getDoc(doc(as('other'), 'trips/public'));
-    expect(snap.data()).not.toHaveProperty('sharedWith');
-  });
+  it('BE-YC8-SHARE-05: trip công khai không lộ sharedWith', () => assertFails(getDoc(doc(as('other'), 'trips/public'))));
   it('BE-YC8-SHARE-07: không đọc trip riêng tư', () => assertFails(getDoc(doc(as('other'), 'trips/private'))));
   it('BE-YC8-SHARE-08: không ghi days trip công khai', () => assertFails(setDoc(doc(as('other'), 'trips/public/days/day_1'), { items: [] })));
   it('BE-YC8-REVIEW-04: không sửa đánh giá người khác', () => assertFails(updateDoc(doc(as('other'), 'reviews/p_owner'), { rating: 1 })));
