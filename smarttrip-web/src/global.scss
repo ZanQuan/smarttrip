@@ -373,3 +373,6 @@ html.ion-palette-dark .topnav, html.ion-palette-dark .mobilebar {
 @media (max-width: 767px) {
   app-trip-map .layout .map { height: 420px; }
 }
+
+.st-media { position: relative; }
+.st-more { position: absolute; right: 8px; bottom: 8px; padding: 5px 10px; border: 0; border-radius: 8px; background: #ffffffeb; color: #084f57; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }

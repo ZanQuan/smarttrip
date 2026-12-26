@@ -17,10 +17,17 @@
             (input)="query.set($any($event.target).value)"
           />
         </label>
+        <button type="submit" class="st-btn st-btn--teal">
+          <app-icon name="search" /> Tìm kiếm
+        </button>
         <a class="st-btn st-btn--primary" routerLink="/planner">
           <app-icon name="plus" /> Tạo lộ trình mới
         </a>
       </form>
+
+      @if (notFound()) {
+        <p class="st-muted hint">Không tìm thấy thành phố này.</p>
+      }
 
       <div class="chips">
         @for (c of cities; track c) {
@@ -41,7 +48,7 @@
     <div class="dest-grid">
       @for (d of destinations; track d.name) {
         <article class="st-card dest" (click)="openCity(d.name)" style="cursor: pointer">
-          <div class="dest__img" [style.background-image]="cityImage(d.name)"><span>{{ d.name }}</span></div>
+          <div class="dest__img" [style.background-image]="cityImage(d.name)"><span>{{ d.name }}</span><button type="button" class="st-more">Xem thêm</button></div>
           <h3 class="st-h3">{{ d.name }}</h3>
           <p class="st-muted">{{ d.desc }}</p>
         </article>
@@ -86,3 +93,4 @@
     </div>
   </div>
 </div>
+

@@ -43,6 +43,7 @@ export class HomePage {
   city = signal('Đà Lạt');
   season = signal('Mùa đông');
   query = signal('');
+  notFound = signal(false);
 
   shownSamples = computed(() => {
     const season = this.season();
@@ -67,6 +68,13 @@ export class HomePage {
 
   search(ev: Event): void {
     ev.preventDefault();
-    void this.router.navigateByUrl('/places');
+    
+    const plain = (s: string) =>
+      s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+    const q = plain(this.query());
+    const city = this.destinations.find((d) => q && plain(d.name).includes(q))?.name;
+    this.notFound.set(!!q && !city);
+    if (city) this.openCity(city);
+    else if (!q) void this.router.navigateByUrl('/places');
   }
 }

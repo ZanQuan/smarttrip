@@ -1,4 +1,4 @@
-import { latestTripGuard } from './guards/latest-trip.guard';
+import { latestTripGuard } from '../app/guards/latest-trip.guard';
 import type { Routes } from '@angular/router';
 
 import { authGuard } from './guards/auth.guard';
