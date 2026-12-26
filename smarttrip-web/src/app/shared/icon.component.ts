@@ -5,9 +5,11 @@ export type IconName =
   | 'home' | 'compass' | 'plus' | 'map' | 'briefcase' | 'wallet' | 'user' | 'search'
   | 'pin' | 'calendar' | 'users' | 'clock' | 'star' | 'heart' | 'share' | 'bell' | 'check'
   | 'alert' | 'sun' | 'trash' | 'copy' | 'edit' | 'moon' | 'grip'
-  | 'arrow-left' | 'arrow-right' | 'minus';
+  | 'arrow-left' | 'arrow-right' | 'minus' | 'globe' | 'logout';
 
 const PATHS: Record<IconName, string> = {
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',

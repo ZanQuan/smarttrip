@@ -1,4 +1,4 @@
-import { latestTripGuard } from './guards/latest-trip.guard';
+import { latestTripGuard } from '../app/guards/latest-trip.guard';
 import type { Routes } from '@angular/router';
 
 import { authGuard } from './guards/auth.guard';
@@ -57,6 +57,11 @@ export const routes: Routes = [
     path: 'auth',
     loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
   },
+  {
+  path: 'verify-phone',
+  canActivate: [authGuard],
+  loadComponent: () => import('./verify-phone/verify-phone.page').then((m) => m.VerifyPhonePage),
+},
   {
     path: 'forgot-password',
     loadComponent: () =>

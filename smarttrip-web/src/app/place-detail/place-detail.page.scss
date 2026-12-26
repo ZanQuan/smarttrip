@@ -1,7 +1,38 @@
 :host { display: flex; flex-direction: column; height: 100%; }
 .st-container { padding-top: 24px; padding-bottom: 32px; }
 .back { margin-bottom: 14px; }
-.cover { height: 300px; border-radius: 16px; background-size: cover; background-position: center; margin-bottom: 16px; }
+.cover {
+  position: relative;
+  height: min(62vh, 520px);
+  margin-bottom: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--st-teal-light);
+  background-size: cover;
+  background-position: center;
+}
+
+/* Lớp nền: ảnh phóng to và làm mờ để lấp khoảng trống */
+.cover::before,
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+
+.cover::before {
+  filter: blur(24px) brightness(0.92);
+  transform: scale(1.15);
+}
+
+
+.cover::after {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
 .st-display { font-size: 28px; }
 .layout { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
 .box { padding: 18px; font-size: 14px; }

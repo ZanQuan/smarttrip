@@ -19,9 +19,20 @@ small { color: var(--st-gray); }
   .layout { grid-template-columns: 1fr; }
 }
 
-
 .head select { margin-top: 10px; }
 aside.box .st-eyebrow { margin: 0 0 16px; }
 aside.box .st-label { margin: 18px 0 10px; }
 aside.box .chips { gap: 10px; margin-bottom: 0; }
 aside.box > .st-btn { margin-top: 20px; }
+
+.price-text { margin: 0 0 8px; font-weight: 700; color: var(--st-teal-dark); }
+.range { position: relative; height: 24px; }
+.range__track, .range__fill { position: absolute; top: 10px; height: 4px; border-radius: 4px; }
+.range__track { left: 0; right: 0; background: var(--st-border); }
+.range__fill { background: var(--st-teal); }
+.range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; appearance: none; -webkit-appearance: none; }
+.range input.top { z-index: 2; }
+.range input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--st-teal); background: #fff; cursor: pointer; pointer-events: auto; }
+.range input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--st-teal); background: #fff; cursor: pointer; pointer-events: auto; }
+
+.find { display: flex; gap: 8px; }

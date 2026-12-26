@@ -11,7 +11,7 @@ import { TripService } from '../services/trip.service';
 import { IconComponent } from '../shared/icon.component';
 import { NavComponent } from '../shared/nav.component';
 
-type Key = 'price' | 'distance' | 'rating';
+type Key = 'distance' | 'rating';
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const normalize = (s: string) =>
@@ -37,8 +37,6 @@ export class PlacesPage {
     { value: 'HOTEL', label: 'Lưu trú' },
   ];
   readonly groups: { key: Key; label: string; options: { value: string; label: string }[] }[] = [
-    { key: 'price', label: 'Khoảng giá', options: [
-      { value: 'free', label: 'Miễn phí' }, { value: 'low', label: 'Dưới 100k' }, { value: 'high', label: 'Trên 100k' }] },
     { key: 'distance', label: 'Khoảng cách từ trung tâm', options: [
       { value: '3', label: 'Dưới 3 km' }, { value: '10', label: 'Dưới 10 km' }] },
     { key: 'rating', label: 'Đánh giá', options: [
@@ -52,12 +50,20 @@ export class PlacesPage {
   setCity(city: string): void {
     this.city.set(city);
     this.places.set([]);
+    this.resetPrice();
     this.picked.set(null);
     this.loading.set(true);
     this.error.set('');
     void this.load();
   }
   keyword = signal('');
+  typed = signal(''); 
+
+  search(ev: Event): void {
+    ev.preventDefault();
+    this.keyword.set(this.typed());
+  }
+
   category = signal<PlaceCategory>('ATTRACTION');
   filters = signal<Partial<Record<Key, string>>>({});
   picked = signal<Place | null>(null);
@@ -66,15 +72,27 @@ export class PlacesPage {
   error = signal('');
   message = signal('');
 
+  priceMin = signal(0);
+  priceMax = signal<number | null>(null); 
+
+  
+  priceCeil = computed(() => {
+    const top = Math.max(0, ...this.places()
+      .filter((p) => p.category === this.category())
+      .map((p) => p.avgPriceVnd));
+    return Math.max(100000, Math.ceil(top / 50000) * 50000);
+  });
+  low = computed(() => Math.min(this.priceMin(), this.priceCeil()));
+  high = computed(() => Math.min(this.priceMax() ?? this.priceCeil(), this.priceCeil()));
+
   filtered = computed(() => {
     const q = normalize(this.keyword());
     const f = this.filters();
     return this.places().filter((p) =>
       p.category === this.category() &&
       p.nameNormalized.includes(q) &&
-      (f.price !== 'free' || !p.avgPriceVnd) &&
-      (f.price !== 'low' || p.avgPriceVnd < 100000) &&
-      (f.price !== 'high' || p.avgPriceVnd >= 100000) &&
+      p.avgPriceVnd >= this.low() &&
+      (this.priceMax() === null || p.avgPriceVnd <= this.high()) &&
       (!f.distance || this.km(p) < Number(f.distance)) &&
       (!f.rating || p.ratingAvg >= Number(f.rating)));
   });
@@ -86,7 +104,7 @@ export class PlacesPage {
     void this.load();
   }
 
-  // Ionic giữ lại trang cũ trong bộ nhớ, nên phải đọc lại ?city= mỗi lần vào trang.
+  
   ionViewWillEnter(): void {
     const city = this.router.parseUrl(this.router.url).queryParamMap.get('city');
     if (city && city !== this.city()) this.setCity(city);
@@ -111,6 +129,37 @@ export class PlacesPage {
 
   toggle(key: Key, value: string): void {
     this.filters.update((f) => ({ ...f, [key]: f[key] === value ? undefined : value }));
+  }
+
+  setMin(input: HTMLInputElement): void {
+    const v = Math.min(Number(input.value), this.high());
+    input.value = String(v);
+    this.priceMin.set(v);
+  }
+
+  setMax(input: HTMLInputElement): void {
+    const v = Math.max(Number(input.value), this.low());
+    input.value = String(v);
+    this.priceMax.set(v >= this.priceCeil() ? null : v);
+  }
+
+  setCategory(category: PlaceCategory): void {
+    this.category.set(category);
+    this.resetPrice();
+  }
+
+  resetPrice(): void {
+    this.priceMin.set(0);
+    this.priceMax.set(null);
+  }
+
+  clearFilters(): void {
+    this.filters.set({});
+    this.resetPrice();
+  }
+
+  money(v: number): string {
+    return `${v.toLocaleString('vi-VN')}đ`;
   }
 
   km(p: Place): number {
