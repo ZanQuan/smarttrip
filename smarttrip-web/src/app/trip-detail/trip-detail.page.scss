@@ -4,7 +4,17 @@
 .st-display { font-size: 28px; }
 .actions { display: flex; gap: 10px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
-.days { max-width: 260px; }
+
+.days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(84px, 1fr);
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.days button { white-space: nowrap; }
 .session { margin: 14px 0 8px; }
 .travel { margin: 4px 0 4px 40px; font-size: 12px; color: var(--st-gray); }
 .item { padding: 12px; margin-bottom: 8px; }

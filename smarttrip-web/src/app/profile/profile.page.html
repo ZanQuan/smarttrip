@@ -6,17 +6,17 @@
 
   <div class="layout">
     <aside class="st-card menu">
-      <button type="button" (click)="go(info)">Hồ sơ</button>
-      <button type="button" (click)="go(prefs)">Sở thích du lịch</button>
-      <a routerLink="/places">Địa điểm yêu thích ({{ favorites() }})</a>
-      <button type="button" (click)="go(ui)">Ngôn ngữ &amp; giao diện</button>
-      <button type="button" (click)="go(notify)">Thông báo</button>
-      <button type="button" class="danger" (click)="logout()">Đăng xuất</button>
+      <button type="button" (click)="go(info)"><app-icon name="user" [size]="18" /> Hồ sơ</button>
+      <button type="button" (click)="go(prefs)"><app-icon name="compass" [size]="18" /> Sở thích du lịch</button>
+      <a routerLink="/places"><app-icon name="heart" [size]="18" /> Địa điểm yêu thích ({{ favorites() }})</a>
+      <button type="button" (click)="go(ui)"><app-icon name="globe" [size]="18" /> Ngôn ngữ &amp; giao diện</button>
+      <button type="button" (click)="go(notify)"><app-icon name="bell" [size]="18" /> Thông báo</button>
+      <button type="button" class="danger" (click)="logout()"><app-icon name="logout" [size]="18" /> Đăng xuất</button>
     </aside>
 
     <main>
       <section class="st-card box" #info>
-        <h2 class="st-h3">Thông tin cá nhân</h2>
+        <h2 class="st-h3 ttl"><app-icon name="user" [size]="18" /> Thông tin cá nhân</h2>
         <div class="avatar-row">
           <span class="avatar" [style.background-image]="avatar() ? 'url(' + avatar() + ')' : null">{{ avatar() ? '' : initials() }}</span>
           <div>
@@ -39,7 +39,7 @@
       </section>
 
       <section class="st-card box" #prefs>
-        <h2 class="st-h3">Sở thích du lịch mặc định</h2>
+        <h2 class="st-h3 ttl"><app-icon name="compass" [size]="18" /> Sở thích du lịch mặc định</h2>
         <p class="st-muted">Dùng làm lựa chọn có sẵn mỗi khi bạn tạo lộ trình mới.</p>
         <div class="chips">
           @for (o of options; track o.value) {
@@ -50,7 +50,7 @@
 
       <div class="two">
         <section class="st-card box" #ui>
-          <h2 class="st-h3">Ngôn ngữ &amp; giao diện</h2>
+          <h2 class="st-h3 ttl"><app-icon name="globe" [size]="18" /> Ngôn ngữ &amp; giao diện</h2>
           <label><span class="st-label">Ngôn ngữ</span>
             <select class="st-input" (change)="setLang($any($event.target).value)">
               <option value="vi" [selected]="lang === 'vi'">Tiếng Việt</option>
@@ -64,7 +64,7 @@
         </section>
 
         <section class="st-card box" #notify>
-          <h2 class="st-h3">Thông báo</h2>
+          <h2 class="st-h3 ttl"><app-icon name="bell" [size]="18" /> Thông báo</h2>
           @for (n of notices; track n.key) {
             <label class="check">{{ n.label }}
               <input type="checkbox" [checked]="settings()[n.key]" (change)="setNotice(n.key, $any($event.target).checked)" />

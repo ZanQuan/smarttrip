@@ -21,7 +21,7 @@
   <div class="cards">
     @for (t of shown(); track t.tripId) {
       <section class="st-card card">
-        <div class="img" [style.background-image]="cityImage(t.city, t.tripId)"><span>{{ t.city }}</span></div>
+        <div class="img st-media" [style.background-image]="cityImage(t.city, t.tripId)"><span>{{ t.city }}</span><a class="st-more" [routerLink]="['/trips', t.tripId]">Xem thêm</a></div>
         <div class="line">
           <span class="st-pill" [class]="'st-pill ' + state(t)">{{ stateText(t) }}</span>
           <small>{{ t.startDate | date: 'dd' }}–{{ t.endDate | date: 'dd/MM/yyyy' }}</small>
