@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
-import { Firestore, arrayUnion, doc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, arrayUnion, doc, updateDoc, arrayRemove, getDoc } from '@angular/fire/firestore';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonSpinner } from '@ionic/angular';
 
@@ -71,6 +71,7 @@ export class PlacesPage {
   adding = signal(false);
   error = signal('');
   message = signal('');
+  favoriteIds = signal<string[]>([]);
 
   priceMin = signal(0);
   priceMax = signal<number | null>(null); 
@@ -101,6 +102,7 @@ export class PlacesPage {
     this.filtered().find((p) => p.placeId === this.picked()?.placeId) ?? this.filtered()[0]);
 
   constructor() {
+    void this.loadFavorites();
     void this.load();
   }
 
@@ -194,12 +196,30 @@ export class PlacesPage {
     return this.cats.find((c) => c.value === p.category)?.label ?? '';
   }
 
+  private async loadFavorites(): Promise<void> {
+    await this.auth.authStateReady();
+    const user = this.auth.currentUser;
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(this.db, 'users', user.uid));
+      this.favoriteIds.set(snap.data()?.['favoritePlaceIds'] ?? []);
+    } catch {
+      // Không tải được thì để tim trống
+    }
+  }
+
+  // Bấm lần nữa để bỏ yêu thích
   async favorite(p: Place): Promise<void> {
     const user = this.auth.currentUser;
     if (!user) return void this.router.navigateByUrl('/login');
+    const liked = this.favoriteIds().includes(p.placeId);
     try {
-      await updateDoc(doc(this.db, 'users', user.uid), { favoritePlaceIds: arrayUnion(p.placeId) });
-      this.message.set('Đã thêm vào yêu thích.');
+      await updateDoc(doc(this.db, 'users', user.uid), {
+        favoritePlaceIds: liked ? arrayRemove(p.placeId) : arrayUnion(p.placeId),
+      });
+      this.favoriteIds.update((ids) =>
+        liked ? ids.filter((id) => id !== p.placeId) : [...ids, p.placeId]);
+      this.message.set(liked ? 'Đã bỏ yêu thích.' : 'Đã thêm vào yêu thích.');
     } catch {
       this.message.set('Không lưu được mục yêu thích.');
     }
