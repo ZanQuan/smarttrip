@@ -3,13 +3,13 @@
     <app-brand [inverse]="true" />
     <h2 class="headline">Lên lộ trình cả chuyến đi trong vài phút</h2>
     <ul class="points">
-      <li><app-icon name="star" /><span>Gợi ý từng ngày theo sở thích, ngân sách và số người.</span></li>
-      <li><app-icon name="map" /><span>Xem tuyến trên bản đồ, kiểm tra giờ mở cửa và thời gian di chuyển.</span></li>
-      <li><app-icon name="wallet" /><span>Theo dõi chi tiêu và chia tiền nhóm trong cùng một nơi.</span></li>
+      <li><app-icon name="star" /><ion-text>Gợi ý từng ngày theo sở thích, ngân sách và số người.</ion-text></li>
+      <li><app-icon name="map" /><ion-text>Xem tuyến trên bản đồ, kiểm tra giờ mở cửa và thời gian di chuyển.</ion-text></li>
+      <li><app-icon name="wallet" /><ion-text>Theo dõi chi tiêu và chia tiền nhóm trong cùng một nơi.</ion-text></li>
     </ul>
     <div class="sample">
       <div class="sample__top">
-        <span class="st-pill">Lộ trình mẫu</span>
+        <ion-badge class="st-pill">Lộ trình mẫu</ion-badge>
         <small>3 ngày · 4 người</small>
       </div>
       <strong>Đà Lạt 3 ngày 2 đêm</strong>
@@ -27,20 +27,20 @@
       </p>
 
       <div class="st-segment" role="tablist">
-        <button type="button" [class.is-on]="mode() === 'register'" (click)="setMode('register')">Đăng ký</button>
-        <button type="button" [class.is-on]="mode() === 'login'" (click)="setMode('login')">Đăng nhập</button>
+        <ion-button fill="clear" class="ib" type="button" [class.is-on]="mode() === 'register'" (click)="setMode('register')">Đăng ký</ion-button>
+        <ion-button fill="clear" class="ib" type="button" [class.is-on]="mode() === 'login'" (click)="setMode('login')">Đăng nhập</ion-button>
       </div>
 
       <div class="social">
-        <button type="button" class="st-btn st-btn--outline" (click)="social('Google')">
+        <ion-button fill="clear" type="button" class="st-btn st-btn--outline" (click)="social('Google')">
           <b class="g">G</b> Google
-        </button>
-        <button type="button" class="st-btn st-btn--outline" (click)="social('Facebook')">
+        </ion-button>
+        <ion-button fill="clear" type="button" class="st-btn st-btn--outline" (click)="social('Facebook')">
           <b class="f">f</b> Facebook
-        </button>
+        </ion-button>
       </div>
 
-      <div class="or"><span>Email</span></div>
+      <div class="or"><ion-text>Email</ion-text></div>
 
       @if (mode() === 'register') {
         <div class="field">
@@ -78,14 +78,14 @@
           formControlName="password"
           [class.is-error]="fieldError('password')"
         />
-          <button type="button" class="eye" (click)="showPass.set(!showPass())"
+          <ion-button fill="clear" type="button" class="eye ib" (click)="showPass.set(!showPass())"
             [attr.aria-label]="showPass() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />
               @if (showPass()) { <path d="M3 3l18 18" /> }
             </svg>
-          </button>
+          </ion-button>
         </div>
         @if (fieldError('password')) {
           <div class="st-field-error">{{ fieldError('password') }}</div>
@@ -98,14 +98,14 @@
           <div class="pass">
           <input id="confirm" class="st-input" [type]="showConfirm() ? 'text' : 'password'" autocomplete="new-password" formControlName="confirm"
             [class.is-error]="(submitted() || form.controls.confirm.touched) && form.controls.confirm.value !== form.controls.password.value" />
-          <button type="button" class="eye" (click)="showConfirm.set(!showConfirm())"
+          <ion-button fill="clear" type="button" class="eye ib" (click)="showConfirm.set(!showConfirm())"
             [attr.aria-label]="showConfirm() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
               <circle cx="12" cy="12" r="3" />
               @if (showConfirm()) { <path d="M3 3l18 18" /> }
             </svg>
-          </button>
+          </ion-button>
         </div>
           @if ((submitted() || form.controls.confirm.touched) && form.controls.confirm.value !== form.controls.password.value) {
             <div class="st-field-error">Mật khẩu xác nhận không khớp.</div>
@@ -147,17 +147,17 @@
         <div class="st-alert st-alert--ok msg">{{ notice() }}</div>
       }
 
-      <button type="submit" class="st-btn st-btn--primary st-btn--block" [disabled]="loading()">
+      <ion-button fill="clear" type="submit" class="st-btn st-btn--primary st-btn--block" [disabled]="loading()">
         {{ loading() ? 'Đang xử lý...' : mode() === 'register' ? 'Tạo tài khoản' : 'Đăng nhập' }}
-      </button>
+      </ion-button>
 
       <p class="foot">
         @if (mode() === 'register') {
-          Đã có tài khoản? <button type="button" class="link" (click)="setMode('login')">Đăng nhập</button>
+          Đã có tài khoản? <ion-button fill="clear" type="button" class="link ib" (click)="setMode('login')">Đăng nhập</ion-button>
         } @else {
-          Chưa có tài khoản? <button type="button" class="link" (click)="setMode('register')">Đăng ký</button>
+          Chưa có tài khoản? <ion-button fill="clear" type="button" class="link ib" (click)="setMode('register')">Đăng ký</ion-button>
         }
-        · <button type="button" class="link" (click)="forgot()">Quên mật khẩu?</button>
+        · <ion-button fill="clear" type="button" class="link ib" (click)="forgot()">Quên mật khẩu?</ion-button>
       </p>
     </form>
   </main>

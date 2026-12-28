@@ -2,7 +2,7 @@ import { Auth } from '@angular/fire/auth';
 import { AuthService } from '../services/auth.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonSpinner } from '@ionic/angular';
+import { IonSpinner, IonButton, IonCard, IonText, IonBadge } from '@ionic/angular';
 
 import type { Expense, ExpenseCategory } from '../models/expense.model';
 import type { Trip } from '../models/trip.model';
@@ -30,7 +30,7 @@ import { OfflineComponent } from '../shared/offline.component';
   selector: 'app-budget',
   templateUrl: 'budget.page.html',
   styleUrls: ['budget.page.scss'],
-  imports: [NavComponent, RouterLink, IonSpinner, OfflineComponent],
+  imports: [IonText, IonBadge, IonButton, IonCard, NavComponent, RouterLink, IonSpinner, OfflineComponent],
 })
 export class BudgetPage {
   private trips = inject(TripService);

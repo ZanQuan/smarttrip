@@ -16,7 +16,7 @@
   @if (loading()) { <ion-spinner></ion-spinner> }
   @if (error()) {
     <p class="st-field-error">{{ error() }}</p>
-    <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
+    <ion-button fill="clear" type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</ion-button>
   }
 
   @if (route(); as r) {
@@ -27,53 +27,53 @@
     <aside>
       <div class="st-segment">
         @for (d of days(); track d.dayId; let idx = $index) {
-          <button type="button" [class.is-on]="selected() === idx" (click)="selectDay(idx)">
+          <ion-button fill="clear" class="ib" type="button" [class.is-on]="selected() === idx" (click)="selectDay(idx)">
             Ngày {{ d.dayIndex }}
-          </button>
+          </ion-button>
         }
       </div>
 
-      <div class="st-card list">
+      <ion-card class="st-card list">
         @for (i of items(); track i.itemId; let idx = $index) {
-          <button type="button" class="stop" [class.is-on]="stop() === idx" (click)="selectStop(idx)">
-            <span class="num">{{ idx + 1 }}</span>
-            <span><strong>{{ i.placeNameSnapshot }}</strong><small>{{ i.startTime }}</small></span>
-          </button>
+          <ion-button fill="clear" type="button" class="stop ib" [class.is-on]="stop() === idx" (click)="selectStop(idx)"><ion-text class="ibx">
+            <ion-text class="num">{{ idx + 1 }}</ion-text>
+            <ion-text><strong>{{ i.placeNameSnapshot }}</strong><small>{{ i.startTime }}</small></ion-text>
+          </ion-text></ion-button>
         } @empty {
           <p class="st-muted">Ngày này chưa có điểm dừng.</p>
         }
-      </div>
+      </ion-card>
 
       @if (current()) {
-        <div class="st-card near">
+        <ion-card class="st-card near">
           <p class="st-eyebrow">Xem lân cận điểm {{ stop() + 1 }}</p>
           <div class="chips">
             @for (k of kinds; track k.value) {
-              <button type="button" class="st-chip" [class.is-on]="kind() === k.value"
-                (click)="selectKind(k.value)">{{ k.label }}</button>
+              <ion-button fill="clear" type="button" class="st-chip" [class.is-on]="kind() === k.value"
+                (click)="selectKind(k.value)">{{ k.label }}</ion-button>
             }
           </div>
           @for (n of nearby(); track n.place.placeId) {
             <div class="line" role="button" tabindex="0" style="cursor: pointer"
               (click)="showPlace(n.place.placeId)" (keydown.enter)="showPlace(n.place.placeId)">
-              <span>{{ n.place.name }}</span><span class="st-muted">{{ meters(n.km) }}</span>
+              <ion-text>{{ n.place.name }}</ion-text><ion-text class="st-muted">{{ meters(n.km) }}</ion-text>
             </div>
           } @empty {
             <p class="st-muted">Không có địa điểm phù hợp.</p>
           }
-        </div>
+        </ion-card>
       }
     </aside>
 
     <div class="map-wrap">
       <div #mapEl class="map"></div>
-      <div class="legend"><span class="dot"></span>Điểm dừng <span class="dot near-dot"></span>Lân cận</div>
+      <div class="legend"><ion-text class="dot"></ion-text>Điểm dừng <ion-text class="dot near-dot"></ion-text>Lân cận</div>
 
       @if (current(); as c) {
-        <div class="st-card info">
+        <ion-card class="st-card info">
           <div class="line">
             <h2 class="st-h3">{{ c.placeNameSnapshot }}</h2>
-            <span class="st-pill">{{ categoryText(c.category) }}</span>
+            <ion-badge class="st-pill">{{ categoryText(c.category) }}</ion-badge>
           </div>
           <p class="st-muted">{{ detail() }}</p>
           @if (stop() > 0) {
@@ -84,7 +84,7 @@
               [href]="directions(c.placeNameSnapshot)">Chỉ đường</a>
             <a class="st-btn st-btn--outline" [routerLink]="['/trips', tripId]">Về Timeline</a>
           </div>
-        </div>
+        </ion-card>
       }
     </div>
   </div>

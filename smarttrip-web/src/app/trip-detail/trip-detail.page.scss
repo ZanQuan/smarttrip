@@ -14,7 +14,7 @@
   scrollbar-width: thin;
 }
 
-.days button { white-space: nowrap; }
+.days button, .days ion-button.ib { white-space: nowrap; }
 .session { margin: 14px 0 8px; }
 .travel { margin: 4px 0 4px 40px; font-size: 12px; color: var(--st-gray); }
 .item { padding: 12px; margin-bottom: 8px; }

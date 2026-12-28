@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import type { AfterViewInit, ElementRef, OnDestroy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonSpinner } from '@ionic/angular';
+import { IonSpinner, IonButton, IonCard, IonText, IonBadge } from '@ionic/angular';
 import * as L from 'leaflet';
 
 import type { Place, PlaceCategory } from '../models/place.model';
@@ -24,7 +24,7 @@ const LABELS: Record<PlaceCategory, string> = {
   selector: 'app-trip-map',
   templateUrl: 'trip-map.page.html',
   styleUrls: ['trip-map.page.scss'],
-  imports: [NavComponent, RouterLink, IonSpinner],
+  imports: [IonText, IonBadge, IonButton, IonCard, NavComponent, RouterLink, IonSpinner],
 })
 export class TripMapPage implements AfterViewInit, OnDestroy {
   private views = inject(TripViewService);

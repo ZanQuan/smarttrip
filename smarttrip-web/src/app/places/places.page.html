@@ -12,13 +12,13 @@
     <form class="find" (submit)="search($event)">
       <input class="st-input search" type="search" placeholder="Tìm theo tên địa điểm"
         [value]="typed()" (input)="typed.set($any($event.target).value)" />
-      <button type="submit" class="st-btn st-btn--teal"><app-icon name="search" [size]="18" /> Tìm kiếm</button>
+      <ion-button fill="clear" type="submit" class="st-btn st-btn--teal"><app-icon name="search" [size]="18" class="gi" /> Tìm kiếm</ion-button>
     </form>
   </header>
 
   <div class="st-segment cats">
     @for (c of cats; track c.value) {
-      <button type="button" [class.is-on]="category() === c.value" (click)="setCategory(c.value)">{{ c.label }}</button>
+      <ion-button fill="clear" class="ib" type="button" [class.is-on]="category() === c.value" (click)="setCategory(c.value)">{{ c.label }}</ion-button>
     }
   </div>
 
@@ -26,7 +26,7 @@
   @if (error()) { <p class="st-field-error">{{ error() }}</p> }
 
   <div class="layout">
-    <aside class="st-card box">
+    <ion-card class="st-card box">
       <p class="st-eyebrow">Bộ lọc</p>
       <p class="st-label">Khoảng giá</p>
       <p class="price-text">{{ money(low()) }} – {{ money(high()) }}{{ priceMax() === null ? '+' : '' }}</p>
@@ -42,50 +42,50 @@
         <p class="st-label">{{ g.label }}</p>
         <div class="chips">
           @for (o of g.options; track o.value) {
-            <button type="button" class="st-chip" [class.is-on]="filters()[g.key] === o.value"
-              (click)="toggle(g.key, o.value)">{{ o.label }}</button>
+            <ion-button fill="clear" type="button" class="st-chip" [class.is-on]="filters()[g.key] === o.value"
+              (click)="toggle(g.key, o.value)">{{ o.label }}</ion-button>
           }
         </div>
       }
-      <button type="button" class="st-btn st-btn--outline st-btn--block" (click)="clearFilters()">Xóa bộ lọc</button>
-    </aside>
+      <ion-button fill="clear" type="button" class="st-btn st-btn--outline st-btn--block" (click)="clearFilters()">Xóa bộ lọc</ion-button>
+    </ion-card>
 
     <div class="cards">
       @for (p of filtered(); track p.placeId) {
-        <div class="st-card card" role="button" tabindex="0" [class.is-on]="current()?.placeId === p.placeId"
+        <ion-card class="st-card card" role="button" tabindex="0" [class.is-on]="current()?.placeId === p.placeId"
           (click)="pick(p)" (keydown.enter)="pick(p)">
-          <span class="img st-media" [style.background-image]="image(p)">{{ p.name }}
+          <ion-text class="img st-media" [style.background-image]="image(p)">{{ p.name }}
             <a class="st-more" [routerLink]="['/places', p.placeId]" (click)="$event.stopPropagation()">Xem thêm</a>
-          </span>
-          <span class="line"><strong>{{ p.name }}</strong><span><app-icon name="star" [size]="14" /> {{ p.ratingCount ? p.ratingAvg : '–' }}</span></span>
+          </ion-text>
+          <ion-text class="line"><strong>{{ p.name }}</strong><ion-text><app-icon name="star" [size]="14" /> {{ p.ratingCount ? p.ratingAvg : '–' }}</ion-text></ion-text>
           <small>{{ price(p) }} · {{ km(p) }} km · {{ hours(p) }}</small>
-        </div>
+        </ion-card>
       } @empty {
         @if (!loading()) { <p class="st-muted">Không có địa điểm phù hợp.</p> }
       }
     </div>
 
     @if (current(); as p) {
-      <section class="st-card box detail">
-        <span class="img big st-media" [style.background-image]="image(p)">{{ p.name }}
+      <ion-card class="st-card box detail">
+        <ion-text class="img big st-media" [style.background-image]="image(p)">{{ p.name }}
           <a class="st-more" [routerLink]="['/places', p.placeId]">Xem thêm</a>
-        </span>
+        </ion-text>
         <div class="line">
           <h2 class="st-h2">{{ p.name }}</h2>
-          <button type="button" class="st-btn st-btn--outline" [attr.aria-label]="favoriteIds().includes(p.placeId) ? 'Bỏ yêu thích' : 'Yêu thích'"
+          <ion-button fill="clear" type="button" class="st-btn st-btn--outline" [attr.aria-label]="favoriteIds().includes(p.placeId) ? 'Bỏ yêu thích' : 'Yêu thích'"
             [attr.aria-pressed]="favoriteIds().includes(p.placeId)"
             [style.color]="favoriteIds().includes(p.placeId) ? '#e02424' : null" (click)="favorite(p)">
             <app-icon name="heart" [size]="18" [filled]="favoriteIds().includes(p.placeId)" />
-          </button>
+          </ion-button>
         </div>
-        <p><span class="st-pill">{{ label(p) }}</span> <app-icon name="star" [size]="14" /> {{ p.ratingCount ? p.ratingAvg : '–' }} · {{ p.ratingCount }} đánh giá</p>
+        <p><ion-badge class="st-pill">{{ label(p) }}</ion-badge> <app-icon name="star" [size]="14" /> {{ p.ratingCount ? p.ratingAvg : '–' }} · {{ p.ratingCount }} đánh giá</p>
         <p>Hôm nay: {{ hours(p) }}</p>
         <p>Giá tham khảo: {{ price(p) }}</p>
         <p>Cách trung tâm {{ km(p) }} km · thời gian khoảng {{ p.durationMinutes }} phút</p>
-        <button type="button" class="st-btn st-btn--primary st-btn--block" [disabled]="adding()" (click)="addToTrip(p)"><app-icon name="plus" [size]="18" /> Thêm vào Ngày 1</button>
+        <ion-button fill="clear" type="button" class="st-btn st-btn--primary st-btn--block" [disabled]="adding()" (click)="addToTrip(p)"><app-icon name="plus" [size]="18" class="gi" /> Thêm vào Ngày 1</ion-button>
         @if (message()) { <p class="st-muted">{{ message() }}</p> }
         <a class="st-btn st-btn--soft st-btn--block" [routerLink]="['/places', p.placeId]">Xem chi tiết và đánh giá</a>
-      </section>
+      </ion-card>
     }
   </div>
 </div></div>

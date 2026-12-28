@@ -6,7 +6,7 @@
   <ion-spinner></ion-spinner>
 } @else if (error()) {
   <p>{{ error() }}</p>
-  <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
+  <ion-button fill="clear" type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</ion-button>
 } @else if (trip(); as t) {
   <header class="head">
     <div>
@@ -28,25 +28,25 @@
   }
 
   <div class="stats">
-    <div class="st-card stat">
-      <span class="st-muted">Ngân sách ban đầu</span><b>{{ t.budget > 0 ? money(t.budget) : 'Chưa đặt hạn mức' }}</b>
-    </div>
-    <div class="st-card stat">
-      <span class="st-muted">Chi phí dự kiến</span><b>{{ money(t.totalEstimatedCost) }}</b>
+    <ion-card class="st-card stat">
+      <ion-text class="st-muted">Ngân sách ban đầu</ion-text><b>{{ t.budget > 0 ? money(t.budget) : 'Chưa đặt hạn mức' }}</b>
+    </ion-card>
+    <ion-card class="st-card stat">
+      <ion-text class="st-muted">Chi phí dự kiến</ion-text><b>{{ money(t.totalEstimatedCost) }}</b>
       <i class="bar"><i [style.width.%]="pct(t.totalEstimatedCost, t.budget)"></i></i>
-    </div>
-    <div class="st-card stat">
-      <span class="st-muted">Đã chi thực tế</span><b>{{ money(spent()) }}</b>
+    </ion-card>
+    <ion-card class="st-card stat">
+      <ion-text class="st-muted">Đã chi thực tế</ion-text><b>{{ money(spent()) }}</b>
       <i class="bar"><i [style.width.%]="pct(spent(), t.budget)"></i></i>
-    </div>
-    <div class="st-card stat">
-      <span class="st-muted">Còn lại so với ngân sách</span>
+    </ion-card>
+    <ion-card class="st-card stat">
+      <ion-text class="st-muted">Còn lại so với ngân sách</ion-text>
       <b [class]="t.budget === 0 || t.budget >= spent() ? 'pos' : 'neg'">{{ t.budget > 0 ? money(t.budget - spent()) : '–' }}</b>
-    </div>
+    </ion-card>
   </div>
 
   <div class="grid">
-    <section class="st-card box">
+    <ion-card class="st-card box">
       <h2 class="st-h3">Theo hạng mục</h2>
       <div class="chart">
         <div class="donut" [style.background]="donut()">
@@ -56,7 +56,7 @@
           <tr><th>Hạng mục</th><th>Dự kiến</th><th>Thực tế</th><th>Đã dùng</th></tr>
           @for (r of rows(); track r.value) {
             <tr>
-              <td><span class="dot" [style.background]="r.color"></span>{{ r.label }}</td>
+              <td><ion-text class="dot" [style.background]="r.color"></ion-text>{{ r.label }}</td>
               <td>{{ num(r.planned) }}</td>
               <td>{{ num(r.actual) }}</td>
               <td>{{ r.planned ? pct(r.actual, r.planned) + '%' : '–' }}</td>
@@ -67,25 +67,25 @@
 
       <p class="st-eyebrow add-title">Thêm khoản chi</p>
       <div class="add">
-        <label><span class="st-label">Hạng mục</span>
+        <label><ion-text class="st-label">Hạng mục</ion-text>
           <select class="st-input" (change)="category.set($any($event.target).value)">
             @for (c of categories; track c.value) {
               <option [value]="c.value" [selected]="c.value === category()">{{ c.label }}</option>
             }
           </select>
         </label>
-        <label><span class="st-label">Số tiền (VND)</span>
+        <label><ion-text class="st-label">Số tiền (VND)</ion-text>
           <input class="st-input" inputmode="numeric" placeholder="350.000"
             [value]="amount()" (input)="amount.set($any($event.target).value)" />
         </label>
-        <label><span class="st-label">Người chi</span>
+        <label><ion-text class="st-label">Người chi</ion-text>
           <select class="st-input" (change)="paidBy.set($any($event.target).value)">
             @for (p of participants(); track p.participantId) {
               <option [value]="p.participantId" [selected]="p.participantId === paidBy()">{{ p.name }}</option>
             }
           </select>
         </label>
-        <button type="button" class="st-btn st-btn--teal" [disabled]="saving()" (click)="submit()">Thêm</button>
+        <ion-button fill="clear" type="button" class="st-btn st-btn--teal" [disabled]="saving()" (click)="submit()">Thêm</ion-button>
       </div>
       @if (formError()) { <p class="st-field-error">{{ formError() }}</p> }
 
@@ -93,18 +93,18 @@
         <summary>Các khoản chi ({{ expenses().length }})</summary>
         @for (e of expenses(); track e.expenseId) {
           <div class="line">
-            <span>{{ e.title }} · {{ nameOf(e.paidBy) }}</span>
+            <ion-text>{{ e.title }} · {{ nameOf(e.paidBy) }}</ion-text>
             <b>{{ money(e.amountVnd) }}</b>
-            <button type="button" class="link" (click)="removeExpense(e)">Xóa</button>
+            <ion-button fill="clear" type="button" class="link ib" (click)="removeExpense(e)">Xóa</ion-button>
           </div>
         }
       </details>
-    </section>
+    </ion-card>
 
-    <section class="st-card box">
+    <ion-card class="st-card box">
       <div class="line">
         <h2 class="st-h3">Chia tiền theo đầu người</h2>
-        <span class="st-pill">{{ participants().length }} người</span>
+        <ion-badge class="st-pill">{{ participants().length }} người</ion-badge>
       </div>
       <p class="st-muted">Mỗi người chịu {{ money(perHead()) }} trên tổng thực tế {{ money(spent()) }}.</p>
       <table>
@@ -120,7 +120,7 @@
 
       <p class="st-eyebrow add-title">Ai trả ai</p>
       @for (x of transfers(); track $index) {
-        <div class="line"><span>{{ x.from }} <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> {{ x.to }}</span><b>{{ money(x.amount) }}</b></div>
+        <div class="line"><ion-text>{{ x.from }} <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> {{ x.to }}</ion-text><b>{{ money(x.amount) }}</b></div>
       } @empty {
         <p class="st-muted">Không ai nợ ai.</p>
       }
@@ -129,17 +129,17 @@
         <summary>Người đi cùng</summary>
         @for (p of participants(); track p.participantId) {
           <div class="line">
-            <span>{{ p.name }}</span>
-            @if (!p.uid) { <button type="button" class="link" (click)="removePerson(p)">Xóa</button> }
+            <ion-text>{{ p.name }}</ion-text>
+            @if (!p.uid) { <ion-button fill="clear" type="button" class="link ib" (click)="removePerson(p)">Xóa</ion-button> }
           </div>
         }
         <div class="line">
           <input class="st-input" placeholder="Tên người đi cùng"
             [value]="newPerson()" (input)="newPerson.set($any($event.target).value)" />
-          <button type="button" class="st-btn st-btn--soft" (click)="addPerson()">Thêm</button>
+          <ion-button fill="clear" type="button" class="st-btn st-btn--soft" (click)="addPerson()">Thêm</ion-button>
         </div>
       </details>
-    </section>
+    </ion-card>
   </div>
 } @else {
   <p>Không tìm thấy chuyến đi này.</p>

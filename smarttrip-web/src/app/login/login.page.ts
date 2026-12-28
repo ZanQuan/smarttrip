@@ -1,3 +1,4 @@
+import { IonButton, IonText, IonBadge } from '@ionic/angular';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,7 +15,7 @@ type Field = 'name' | 'email' | 'password';
   templateUrl: 'login.page.html',
   styleUrls: ['login.page.scss'],
   host: { class: 'ion-page' },
-  imports: [ReactiveFormsModule, BrandComponent, IconComponent],
+  imports: [IonText, IonBadge, IonButton, ReactiveFormsModule, BrandComponent, IconComponent],
 })
 export class LoginPage {
   private fb = inject(FormBuilder);

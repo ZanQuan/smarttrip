@@ -1,3 +1,4 @@
+import { IonButton, IonCard, IonText, IonBadge } from '@ionic/angular';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -14,7 +15,7 @@ import { OfflineComponent } from '../shared/offline.component';
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   host: { class: 'ion-page' },
-  imports: [RouterLink, NavComponent, IconComponent, OfflineComponent],
+  imports: [IonText, IonBadge, IonButton, IonCard, RouterLink, NavComponent, IconComponent, OfflineComponent],
 })
 export class HomePage {
   private auth = inject(AuthService);

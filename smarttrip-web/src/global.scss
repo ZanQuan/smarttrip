@@ -221,7 +221,7 @@ body {
   background: var(--st-teal-light);
   border-radius: 12px;
 
-  button {
+  button, ion-button.ib {
     flex: 1;
     height: 38px;
     border: 0;
@@ -350,7 +350,7 @@ app-places .layout aside.box > .st-btn { margin-top: 28px; }
 app-places .layout .cards { gap: 16px; }
 app-places .layout .cards .card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
 app-places .layout .cards .card .line { align-items: flex-start; }
-app-places .layout .line > span { white-space: nowrap; }
+app-places .layout .line > span, app-places .layout .line > ion-text, app-places .layout .line > ion-badge { white-space: nowrap; }
 app-places .layout .img { font-size: 0; }
 app-places .layout .detail .line .st-btn { flex: none; width: 44px; min-width: 44px; padding: 0; }
 app-places .layout .detail .st-btn--block { margin-top: 12px; }
@@ -376,3 +376,39 @@ html.ion-palette-dark .topnav, html.ion-palette-dark .mobilebar {
 
 .st-media { position: relative; }
 .st-more { position: absolute; right: 8px; bottom: 8px; padding: 5px 10px; border: 0; border-radius: 8px; background: #ffffffeb; color: #084f57; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+
+ion-button.st-btn, ion-button.st-chip {
+  margin: 0; min-height: 0; text-transform: none; letter-spacing: normal; vertical-align: baseline;
+  --background: transparent; --background-hover: transparent; --background-activated: transparent;
+  --background-focused: transparent; --box-shadow: none; --padding-top: 0; --padding-bottom: 0;
+  --padding-start: 0; --padding-end: 0; --border-radius: inherit; --ripple-color: currentColor;
+}
+ion-button.st-btn::part(native), ion-button.st-chip::part(native) { width: 100%; height: 100%; min-height: 0; contain: none; }
+ion-button.st-btn > app-icon.gi { margin-inline-end: 8px; }
+ion-button.st-btn.button-disabled { opacity: 1; cursor: not-allowed; background: var(--st-disabled); border-color: transparent; color: #fff; }
+ion-card.st-card {
+  display: block; margin: 0; box-shadow: none; color: inherit; font-family: inherit; font-size: inherit;
+  line-height: inherit; overflow: visible; transition: none;
+}
+
+
+:where(ion-button.ib) {
+  margin: 0; height: auto; min-height: 0; min-width: 0; padding: 1px 6px; vertical-align: baseline;
+  font-size: 13.3333px; font-weight: 400; line-height: normal; color: inherit;
+  text-transform: none; letter-spacing: normal; cursor: pointer;
+  --background: transparent; --background-hover: transparent; --background-activated: transparent;
+  --background-focused: transparent; --color: currentColor; --box-shadow: none; --border-radius: inherit;
+  --padding-top: 0; --padding-bottom: 0; --padding-start: 0; --padding-end: 0;
+}
+ion-button.ib::part(native) { width: 100%; height: 100%; min-height: 0; contain: none; }
+ion-button.ib.icon { padding: 0; }
+ion-button.ib.link::part(native) { line-height: inherit; }
+.ibx { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+.menu .ibx { justify-content: flex-start; gap: 10px; }
+.stop .ibx { justify-content: flex-start; gap: 12px; text-align: left; }
+.st-segment .ibx { gap: 2px; }
+app-profile .menu ion-button.ib.danger { color: rgb(179, 38, 30) !important; }
+ion-button.ib.star { min-height: 32px; }
+
+
+:where(ion-badge.st-pill) { font-family: inherit; line-height: inherit; min-width: 0; contain: none; white-space: normal; }

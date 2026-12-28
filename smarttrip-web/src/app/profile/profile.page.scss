@@ -4,9 +4,9 @@
 .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
 .menu { display: flex; flex-direction: column; padding: 8px; }
 /* Menu bên trái: mỗi mục có icon */
-.menu button, .menu a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; background: none; text-align: left; text-decoration: none; font: 500 13px var(--ion-font-family); color: var(--st-ink); cursor: pointer; }
-.menu button app-icon, .menu a app-icon { color: var(--st-teal); }
-.menu button:hover, .menu a:hover { background: var(--st-teal-light); }
+.menu button, .menu a, .menu ion-button.ib { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; background: none; text-align: left; text-decoration: none; font: 500 13px var(--ion-font-family); color: var(--st-ink); cursor: pointer; }
+.menu button app-icon, .menu a app-icon, .menu ion-button.ib app-icon { color: var(--st-teal); }
+.menu button:hover, .menu a:hover, .menu ion-button.ib:hover { background: var(--st-teal-light); }
 .menu .danger, .menu .danger app-icon { color: var(--st-error); }
 .ttl { display: flex; align-items: center; gap: 8px; }
 .ttl app-icon { color: var(--st-teal); }
@@ -15,7 +15,7 @@
 .avatar { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--st-teal-light) center / cover; color: var(--st-teal-dark); font-size: 20px; font-weight: 700; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .links { display: flex; gap: 16px; margin-top: 12px; }
-.links button { padding: 0; background: none; color: var(--st-teal-dark); font-weight: 600; }
+.links button, .links ion-button.ib { padding: 0; background: none; color: var(--st-teal-dark); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .gap { margin-top: 14px; }
 .check { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 13px; }
@@ -25,9 +25,9 @@
 @media (max-width: 800px) {
   .layout, .two { grid-template-columns: 1fr; }
 }
-.links button { cursor: pointer; }
-.links button:hover { text-decoration: underline; }
+.links button, .links ion-button.ib { cursor: pointer; }
+.links button:hover, .links ion-button.ib:hover { text-decoration: underline; }
 
 .links { align-items: center; }
-.links button.st-btn { padding: 10px 16px; background: var(--st-teal); color: #fff; }
-.links button.st-btn:hover { text-decoration: none; opacity: 0.9; }
+.links ion-button.st-btn { padding: 10px 16px; background: var(--st-teal); color: #fff; }
+.links ion-button.st-btn:hover { text-decoration: none; opacity: 0.9; }
