@@ -58,10 +58,10 @@
           <div class="field">
             <label class="st-label">Số người</label>
             <div class="stepper">
-              <button type="button" class="st-btn st-btn--outline" aria-label="Giảm" (click)="step(-1)"><app-icon name="minus" [size]="18" /></button>
+              <ion-button fill="clear" type="button" class="st-btn st-btn--outline" aria-label="Giảm" (click)="step(-1)"><app-icon name="minus" [size]="18" /></ion-button>
               <input class="st-input" type="number" min="1" max="50" aria-label="Số người" style="width: 72px; text-align: center"
                 [value]="travelers()" (change)="onTravelers($event)" />
-              <button type="button" class="st-btn st-btn--outline" aria-label="Tăng" (click)="step(1)"><app-icon name="plus" [size]="18" /></button>
+              <ion-button fill="clear" type="button" class="st-btn st-btn--outline" aria-label="Tăng" (click)="step(1)"><app-icon name="plus" [size]="18" /></ion-button>
             </div>
           </div>
           <div class="field">
@@ -90,9 +90,9 @@
           <label class="st-label">Sở thích</label>
           <div class="chips">
             @for (o of options; track o.value) {
-              <button type="button" class="st-chip" [class.is-on]="isOn(o.value)" (click)="toggle(o.value)">
+              <ion-button fill="clear" type="button" class="st-chip" [class.is-on]="isOn(o.value)" (click)="toggle(o.value)">
                 {{ o.label }}
-              </button>
+              </ion-button>
             }
           </div>
         </div>
@@ -101,7 +101,7 @@
           <label class="st-label">Nhịp độ mỗi ngày</label>
           <div class="st-segment pace">
             @for (p of paces; track p) {
-              <button type="button" [class.is-on]="pace() === p" (click)="pace.set(p)">{{ p }}</button>
+              <ion-button fill="clear" class="ib" type="button" [class.is-on]="pace() === p" (click)="pace.set(p)">{{ p }}</ion-button>
             }
           </div>
         </div>
@@ -115,16 +115,16 @@
           <div class="st-field-error err-row">{{ error() }}</div>
         }
 
-        <button type="submit" class="st-btn st-btn--primary st-btn--block" [disabled]="!valid() || loading()">
+        <ion-button fill="clear" type="submit" class="st-btn st-btn--primary st-btn--block" [disabled]="!valid() || loading()">
           {{ loading() ? 'Đang tạo lộ trình...' : 'Tạo lộ trình tự động' }}
-        </button>
+        </ion-button>
         <p class="st-muted note">
           Nút bị khóa và hiện lỗi dưới ô nhập khi: thiếu điểm đến, ngày về nhỏ hơn ngày đi, hoặc ngân sách bằng 0 hay là số âm.
         </p>
       </form>
 
       <aside class="side">
-        <section class="st-card box">
+        <ion-card class="st-card box">
           <p class="st-eyebrow">Bạn sẽ nhận được</p>
           <ul class="list">
             <li>
@@ -134,9 +134,9 @@
             <li><app-icon name="pin" /> {{ stopsText() }}</li>
             <li><app-icon name="wallet" /> Chi phí ước tính so với ngân sách</li>
           </ul>
-        </section>
+        </ion-card>
 
-        <section class="st-card box">
+        <ion-card class="st-card box">
           <p class="st-eyebrow">Thời tiết dự kiến</p>
           <div class="weather">
             <app-icon name="sun" [size]="24" />
@@ -145,7 +145,7 @@
               <p class="st-muted">{{ weatherText() }}</p>
             </div>
           </div>
-        </section>
+        </ion-card>
 
         <div class="st-alert st-alert--ok">
           <app-icon name="check" [size]="16" />

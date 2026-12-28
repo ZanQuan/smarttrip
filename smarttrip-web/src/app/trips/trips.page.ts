@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Firestore, doc, updateDoc } from '@angular/fire/firestore';
 import { Router, RouterLink } from '@angular/router';
-import { IonSpinner } from '@ionic/angular';
+import { IonSpinner, IonButton, IonCard, IonText, IonBadge } from '@ionic/angular';
 
 import type { Trip, TripInput } from '../models/trip.model';
 import { TripViewService } from '../services/trip-view.service';
@@ -20,7 +20,7 @@ const day = (offset: number) => new Date(Date.now() + offset * 86400000).toLocal
   selector: 'app-trips',
   templateUrl: 'trips.page.html',
   styleUrls: ['trips.page.scss'],
-  imports: [NavComponent, IconComponent, DatePipe, RouterLink, IonSpinner],
+  imports: [IonText, IonBadge, IonButton, IonCard, NavComponent, IconComponent, DatePipe, RouterLink, IonSpinner],
 })
 export class TripsPage {
   private trips = inject(TripService);

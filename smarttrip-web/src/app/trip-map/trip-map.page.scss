@@ -32,7 +32,7 @@
 }
 .stop { color: var(--st-ink); }
 .st-segment { overflow-x: auto; }
-.st-segment button { flex: 1 0 auto; padding: 0 10px; white-space: nowrap; }
+.st-segment button, .st-segment ion-button.ib { flex: 1 0 auto; padding: 0 10px; white-space: nowrap; }
 
 
 .list { display: flex; flex-direction: column; gap: 10px; }

@@ -5,7 +5,7 @@
   <ion-spinner></ion-spinner>
 } @else if (error()) {
   <p>{{ error() }}</p>
-  <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
+  <ion-button fill="clear" type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</ion-button>
 } @else if (trip(); as t) {
   <header class="head">
     <div>
@@ -14,8 +14,8 @@
       <p class="st-muted">{{ t.startDate | date: 'dd/MM' }}–{{ t.endDate | date: 'dd/MM/yyyy' }} · {{ t.travelers }} người · Di chuyển ngày {{ day()?.dayIndex }}: {{ travel() }} phút</p>
     </div>
     <div class="actions">
-      <button type="button" class="st-btn st-btn--outline" [class.is-shared]="shared()" (click)="share()">Chia sẻ</button>
-      <button type="button" class="st-btn st-btn--teal" [disabled]="saving() || !dirty().size" (click)="save()"><app-icon name="check" [size]="18" /> Lưu lộ trình</button>
+      <ion-button fill="clear" type="button" class="st-btn st-btn--outline" [class.is-shared]="shared()" (click)="share()">Chia sẻ</ion-button>
+      <ion-button fill="clear" type="button" class="st-btn st-btn--teal" [disabled]="saving() || !dirty().size" (click)="save()"><app-icon name="check" [size]="18" class="gi" /> Lưu lộ trình</ion-button>
     </div>
   </header>
   @if (saveError()) { <p class="st-field-error">{{ saveError() }}</p> }
@@ -24,7 +24,7 @@
     <main>
       <div class="st-segment days">
         @for (d of days(); track d.dayId; let idx = $index) {
-          <button type="button" [class.is-on]="selected() === idx" (click)="selected.set(idx)">Ngày {{ d.dayIndex }}</button>
+          <ion-button fill="clear" class="ib" type="button" [class.is-on]="selected() === idx" (click)="selected.set(idx)">Ngày {{ d.dayIndex }}</ion-button>
         }
       </div>
 
@@ -38,39 +38,39 @@
               @if (idx && i.distanceKm) {
                 <p class="travel">{{ i.travelMinutes }} phút · {{ i.distanceKm }} km</p>
               }
-              <div class="st-card item" [class.warn]="problem(i)">
+              <ion-card class="st-card item" [class.warn]="problem(i)">
                 <div class="row">
-                  <span class="handle" cdkDragHandle><app-icon name="grip" [size]="18" /></span>
-                  <span class="num">{{ idx + 1 }}</span>
+                  <ion-text class="handle" cdkDragHandle><app-icon name="grip" [size]="18" /></ion-text>
+                  <ion-text class="num">{{ idx + 1 }}</ion-text>
                   <div class="grow">
                     <strong>{{ i.placeNameSnapshot }}</strong>
                     <small>{{ i.startTime }} – {{ end(i) }} · {{ i.estimatedCost ? money(i.estimatedCost) : 'Miễn phí' }}</small>
                   </div>
-                  <span class="st-pill" [class.st-pill--food]="i.category === 'RESTAURANT'" [class.st-pill--warn]="problem(i)">
+                  <ion-badge class="st-pill" [class.st-pill--food]="i.category === 'RESTAURANT'" [class.st-pill--warn]="problem(i)">
                     {{ problem(i) ? 'Xung đột giờ' : category(i) }}
-                  </span>
-                  <button type="button" class="icon" aria-label="Sửa" (click)="editing.set(editing() === i.itemId ? '' : i.itemId)"><app-icon name="edit" [size]="18" /></button>
-                  <button type="button" class="icon" aria-label="Xóa" (click)="remove(i)"><app-icon name="trash" [size]="18" /></button>
+                  </ion-badge>
+                  <ion-button fill="clear" type="button" class="icon ib" aria-label="Sửa" (click)="editing.set(editing() === i.itemId ? '' : i.itemId)"><app-icon name="edit" [size]="18" /></ion-button>
+                  <ion-button fill="clear" type="button" class="icon ib" aria-label="Xóa" (click)="remove(i)"><app-icon name="trash" [size]="18" /></ion-button>
                 </div>
                 @if (problem(i); as msg) {
                   <div class="st-alert">
-                    <span class="grow"><app-icon name="alert" [size]="16" /> {{ msg }}</span>
+                    <ion-text class="grow"><app-icon name="alert" [size]="16" /> {{ msg }}</ion-text>
                     @if (suggest(i); as time) {
-                      <button type="button" class="st-btn st-btn--soft" (click)="patch(i, { startTime: time })">Dời sang {{ time }}</button>
+                      <ion-button fill="clear" type="button" class="st-btn st-btn--soft" (click)="patch(i, { startTime: time })">Dời sang {{ time }}</ion-button>
                     }
                   </div>
                 }
                 @if (editing() === i.itemId) {
                   <div class="edit">
-                    <label><span class="st-label">Giờ đến</span>
+                    <label><ion-text class="st-label">Giờ đến</ion-text>
                       <input type="time" class="st-input" [value]="i.startTime" (change)="patch(i, { startTime: $any($event.target).value })" /></label>
-                    <label><span class="st-label">Số phút</span>
+                    <label><ion-text class="st-label">Số phút</ion-text>
                       <input type="number" class="st-input" [value]="i.durationMinutes" (change)="patch(i, { durationMinutes: +$any($event.target).value })" /></label>
-                    <label><span class="st-label">Chi phí</span>
+                    <label><ion-text class="st-label">Chi phí</ion-text>
                       <input type="number" class="st-input" [value]="i.estimatedCost" (change)="patch(i, { estimatedCost: +$any($event.target).value })" /></label>
                   </div>
                 }
-              </div>
+              </ion-card>
             </div>
           }
         </div>
@@ -89,28 +89,28 @@
         <a [routerLink]="['/trips', t.tripId, 'budget']">Ngân sách</a>
       </nav>
 
-      <section class="st-card box">
+      <ion-card class="st-card box">
         <p class="st-eyebrow">Chi phí ước tính</p>
-        <p class="total"><b>{{ money(totalCost()) }}</b> <span class="st-muted">/ {{ t.budget > 0 ? money(t.budget) : 'Chưa đặt hạn mức' }}</span></p>
+        <p class="total"><b>{{ money(totalCost()) }}</b> <ion-text class="st-muted">/ {{ t.budget > 0 ? money(t.budget) : 'Chưa đặt hạn mức' }}</ion-text></p>
         @if (t.budget > 0) {
           <progress [value]="totalCost()" [max]="t.budget"></progress>
         }
         <p class="st-muted">@if (t.budget > 0) { {{ totalCost() > t.budget ? 'Vượt' : 'Còn lại' }} {{ money(abs(t.budget - totalCost())) }}. } Ngày {{ day()?.dayIndex }}: {{ money(dayCost()) }}.</p>
         <a class="st-btn st-btn--soft st-btn--block" [routerLink]="['/trips', t.tripId, 'budget']">Xem ngân sách chi tiết</a>
-      </section>
+      </ion-card>
 
-      <section class="st-card box">
+      <ion-card class="st-card box">
         <p class="st-eyebrow">Kiểm tra lộ trình</p>
         <p><app-icon [name]="farCount() ? 'alert' : 'check'" [size]="16" /> {{ farCount() ? farCount() + ' chặng xa hơn 10 km' : 'Khoảng cách các điểm hợp lý' }}</p>
         <p><app-icon [name]="t.budget > 0 && totalCost() > t.budget ? 'alert' : 'check'" [size]="16" /> {{ t.budget === 0 ? 'Chưa đặt hạn mức' : totalCost() > t.budget ? 'Vượt ngân sách' : 'Không vượt ngân sách' }}</p>
         <p><app-icon [name]="conflictCount() ? 'alert' : 'check'" [size]="16" /> {{ conflictCount() ? conflictCount() + ' xung đột giờ cần xử lý' : 'Không xung đột giờ' }}</p>
-      </section>
+      </ion-card>
 
       @if (day(); as d) {
-        <section class="st-card box">
+        <ion-card class="st-card box">
           <p class="st-eyebrow">Ghi chú ngày {{ d.dayIndex }}</p>
           <textarea class="st-input note" [value]="d.notes ?? ''" (change)="setNote($any($event.target).value)"></textarea>
-        </section>
+        </ion-card>
       }
     </aside>
   </div>

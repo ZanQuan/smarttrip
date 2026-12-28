@@ -3,7 +3,7 @@ import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray, type CdkDragDrop 
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonSpinner } from '@ionic/angular';
+import { IonSpinner, IonButton, IonCard, IonText, IonBadge } from '@ionic/angular';
 
 import type { Place } from '../models/place.model';
 import type { Trip, TripItem } from '../models/trip.model';
@@ -23,7 +23,7 @@ const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   selector: 'app-trip-detail',
   templateUrl: 'trip-detail.page.html',
   styleUrls: ['trip-detail.page.scss'],
-  imports: [NavComponent, IconComponent, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, IonSpinner],
+  imports: [IonText, IonBadge, IonButton, IonCard, NavComponent, IconComponent, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, IonSpinner],
 })
 export class TripDetailPage {
   private route = inject(ActivatedRoute);

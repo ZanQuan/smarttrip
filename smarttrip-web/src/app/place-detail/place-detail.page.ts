@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { IonSpinner } from '@ionic/angular';
+import { IonSpinner, IonButton, IonCard, IonText, IonBadge } from '@ionic/angular';
 
 import type { Place, PlaceCategory } from '../models/place.model';
 import { PlaceService } from '../services/place.service';
@@ -20,7 +20,7 @@ const DAYS: [string, string][] = [
   selector: 'app-place-detail',
   templateUrl: 'place-detail.page.html',
   styleUrls: ['place-detail.page.scss'],
-  imports: [NavComponent, IconComponent, RouterLink, IonSpinner],
+  imports: [IonText, IonBadge, IonButton, IonCard, NavComponent, IconComponent, RouterLink, IonSpinner],
 })
 export class PlaceDetailPage {
   private route = inject(ActivatedRoute);

@@ -18,9 +18,9 @@
             (input)="query.set($any($event.target).value)"
           />
         </label>
-        <button type="submit" class="st-btn st-btn--teal">
-          <app-icon name="search" /> Tìm kiếm
-        </button>
+        <ion-button fill="clear" type="submit" class="st-btn st-btn--teal">
+          <app-icon name="search" class="gi" /> Tìm kiếm
+        </ion-button>
         <a class="st-btn st-btn--primary" routerLink="/planner">
           <app-icon name="plus" /> Tạo lộ trình mới
         </a>
@@ -32,9 +32,9 @@
 
       <div class="chips">
         @for (c of cities; track c) {
-          <button type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c); season.set('Theo khu vực'); c !== 'Nha Trang' && openCity(c)">
+          <ion-button fill="clear" type="button" class="st-chip" [class.is-on]="city() === c" (click)="city.set(c); season.set('Theo khu vực'); c !== 'Nha Trang' && openCity(c)">
             {{ c }}
-          </button>
+          </ion-button>
         }
       </div>
       @if (city() === 'Nha Trang') {
@@ -48,11 +48,11 @@
     </div>
     <div class="dest-grid">
       @for (d of destinations; track d.name) {
-        <article class="st-card dest" (click)="openCity(d.name)" style="cursor: pointer">
-          <div class="dest__img" [style.background-image]="cityImage(d.name)"><span>{{ d.name }}</span><button type="button" class="st-more">Xem thêm</button></div>
+        <ion-card class="st-card dest" (click)="openCity(d.name)" style="cursor: pointer">
+          <div class="dest__img" [style.background-image]="cityImage(d.name)"><ion-text>{{ d.name }}</ion-text><ion-button fill="clear" type="button" class="st-more ib">Xem thêm</ion-button></div>
           <h3 class="st-h3">{{ d.name }}</h3>
           <p class="st-muted">{{ d.desc }}</p>
-        </article>
+        </ion-card>
       }
     </div>
 
@@ -60,27 +60,27 @@
       <h2 class="st-h2">Lộ trình mẫu theo mùa</h2>
       <div class="chips chips--right">
         @for (s of seasons; track s) {
-          <button type="button" class="st-chip" [class.is-on]="season() === s" (click)="season.set(s)">
+          <ion-button fill="clear" type="button" class="st-chip" [class.is-on]="season() === s" (click)="season.set(s)">
             {{ s }}
-          </button>
+          </ion-button>
         }
       </div>
     </div>
     @if (!shownSamples().length) { <p class="st-muted">Chưa có lộ trình mẫu cho mục này.</p> }
     <div class="sample-grid">
       @for (s of shownSamples(); track s.title) {
-        <article class="st-card sample" (click)="openSample(s.title)" style="cursor: pointer">
+        <ion-card class="st-card sample" (click)="openSample(s.title)" style="cursor: pointer">
           <div class="sample__top">
-            <span class="st-pill" [class]="'st-pill ' + s.tone">{{ s.tag }}</span>
-            <span class="st-muted">{{ s.meta }}</span>
+            <ion-badge class="st-pill" [class]="'st-pill ' + s.tone">{{ s.tag }}</ion-badge>
+            <ion-text class="st-muted">{{ s.meta }}</ion-text>
           </div>
           <h3 class="st-h3">{{ s.title }}</h3>
           <p class="st-muted">{{ s.desc }}</p>
           <div class="sample__bottom">
             <strong>{{ s.price }}</strong>
-            <span class="rating"><app-icon name="star" [size]="15" /> {{ s.rating }}</span>
+            <ion-text class="rating"><app-icon name="star" [size]="15" /> {{ s.rating }}</ion-text>
           </div>
-        </article>
+        </ion-card>
       }
     </div>
 
@@ -88,9 +88,9 @@
       <app-icon name="clock" [size]="22" />
       <div class="promo__text">
         <strong>Ưu đãi từ đối tác lưu trú và nhà hàng</strong>
-        <span class="st-muted">Khu vực dành cho ưu đãi sau khi ra mắt. Mục này đang dùng nội dung giữ chỗ.</span>
+        <ion-text class="st-muted">Khu vực dành cho ưu đãi sau khi ra mắt. Mục này đang dùng nội dung giữ chỗ.</ion-text>
       </div>
-      <button type="button" class="st-btn st-btn--outline">Xem ưu đãi</button>
+      <ion-button fill="clear" type="button" class="st-btn st-btn--outline">Xem ưu đãi</ion-button>
     </div>
   </div>
 </div>

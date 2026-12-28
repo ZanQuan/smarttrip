@@ -7,7 +7,7 @@
     <ion-spinner></ion-spinner>
   } @else if (error()) {
     <p class="st-field-error">{{ error() }}</p>
-    <button type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</button>
+    <ion-button fill="clear" type="button" class="st-btn st-btn--teal" (click)="load()">Thử lại</ion-button>
   } @else if (place(); as p) {
     <div class="cover" [style.background-image]="image(p)"></div>
     <p class="st-eyebrow">{{ categoryText(p) }} · {{ p.city }}</p>
@@ -21,27 +21,27 @@
     </p>
 
     <div class="layout">
-      <section class="st-card box">
+      <ion-card class="st-card box">
         <p class="st-eyebrow">Thông tin</p>
         <p><b>Địa chỉ:</b> {{ p.address }}</p>
         <p><b>Chi phí trung bình:</b> {{ priceText(p) }}</p>
         <p><b>Thời gian gợi ý:</b> {{ durationText(p) }}</p>
         <p><b>Không gian:</b> {{ p.isIndoor ? 'Trong nhà' : 'Ngoài trời' }}</p>
         <div class="tags">
-          @for (t of tagList(p); track t) { <span class="st-pill">{{ t }}</span> }
+          @for (t of tagList(p); track t) { <ion-badge class="st-pill">{{ t }}</ion-badge> }
         </div>
         <a class="st-btn st-btn--teal" target="_blank" rel="noopener"
           [href]="directions(p.name + ', ' + p.address)">Chỉ đường</a>
-      </section>
+      </ion-card>
 
-      <section class="st-card box">
+      <ion-card class="st-card box">
         <p class="st-eyebrow">Giờ mở cửa</p>
         @for (h of hours(p); track h.day) {
-          <div class="line"><span>{{ h.day }}</span><b>{{ h.text }}</b></div>
+          <div class="line"><ion-text>{{ h.day }}</ion-text><b>{{ h.text }}</b></div>
         } @empty {
           <p class="st-muted">Chưa có thông tin</p>
         }
-      </section>
+      </ion-card>
     </div>
   } @else {
     <p>Không tìm thấy địa điểm này.</p>

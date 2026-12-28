@@ -77,7 +77,7 @@
     background-size: cover;
     background-position: center;
 
-    span {
+    span, ion-text, ion-badge {
       position: absolute;
       left: 10px;
       bottom: 10px;

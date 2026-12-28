@@ -1,3 +1,4 @@
+import { IonButton, IonCard, IonText } from '@ionic/angular';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, updateDoc, arrayRemove } from '@angular/fire/firestore';
@@ -15,7 +16,7 @@ type Notice = 'tripReminder' | 'budgetAlert' | 'groupUpdate';
   selector: 'app-profile',
   templateUrl: 'profile.page.html',
   styleUrls: ['profile.page.scss'],
-  imports: [NavComponent, IconComponent, RouterLink],
+  imports: [IonText, IonButton, IonCard, NavComponent, IconComponent, RouterLink],
 })
 export class ProfilePage {
   private auth = inject(AuthService);

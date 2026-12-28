@@ -5,20 +5,20 @@
   <h1 class="st-display">Cài đặt cá nhân</h1>
 
   <div class="layout">
-    <aside class="st-card menu">
-      <button type="button" (click)="go(info)"><app-icon name="user" [size]="18" /> Hồ sơ</button>
-      <button type="button" (click)="go(prefs)"><app-icon name="compass" [size]="18" /> Sở thích du lịch</button>
-      <button type="button" (click)="go(fav)"><app-icon name="heart" [size]="18" /> Địa điểm yêu thích ({{ favorites().length }})</button>
-      <button type="button" (click)="go(ui)"><app-icon name="globe" [size]="18" /> Ngôn ngữ &amp; giao diện</button>
-      <button type="button" (click)="go(notify)"><app-icon name="bell" [size]="18" /> Thông báo</button>
-      <button type="button" class="danger" (click)="logout()"><app-icon name="logout" [size]="18" /> Đăng xuất</button>
-    </aside>
+    <ion-card class="st-card menu">
+      <ion-button fill="clear" class="ib" type="button" (click)="go(info)"><ion-text class="ibx"><app-icon name="user" [size]="18" /> Hồ sơ</ion-text></ion-button>
+      <ion-button fill="clear" class="ib" type="button" (click)="go(prefs)"><ion-text class="ibx"><app-icon name="compass" [size]="18" /> Sở thích du lịch</ion-text></ion-button>
+      <ion-button fill="clear" class="ib" type="button" (click)="go(fav)"><ion-text class="ibx"><app-icon name="heart" [size]="18" /> Địa điểm yêu thích ({{ favorites().length }})</ion-text></ion-button>
+      <ion-button fill="clear" class="ib" type="button" (click)="go(ui)"><ion-text class="ibx"><app-icon name="globe" [size]="18" /> Ngôn ngữ &amp; giao diện</ion-text></ion-button>
+      <ion-button fill="clear" class="ib" type="button" (click)="go(notify)"><ion-text class="ibx"><app-icon name="bell" [size]="18" /> Thông báo</ion-text></ion-button>
+      <ion-button fill="clear" type="button" class="danger ib" (click)="logout()"><ion-text class="ibx"><app-icon name="logout" [size]="18" /> Đăng xuất</ion-text></ion-button>
+    </ion-card>
 
     <main>
       <section class="st-card box" #info>
         <h2 class="st-h3 ttl"><app-icon name="user" [size]="18" /> Thông tin cá nhân</h2>
         <div class="avatar-row">
-          <span class="avatar" [style.background-image]="avatar() ? 'url(' + avatar() + ')' : null">{{ avatar() ? '' : initials() }}</span>
+          <ion-text class="avatar" [style.background-image]="avatar() ? 'url(' + avatar() + ')' : null">{{ avatar() ? '' : initials() }}</ion-text>
           <div>
             <label class="st-btn st-btn--outline">Đổi ảnh đại diện
               <input type="file" accept="image/png,image/jpeg" hidden (change)="pickAvatar($any($event.target))" />
@@ -27,14 +27,14 @@
           </div>
         </div>
         <div class="two">
-          <label><span class="st-label">Họ và tên</span>
+          <label><ion-text class="st-label">Họ và tên</ion-text>
             <input class="st-input" [value]="name()" (input)="name.set($any($event.target).value)" /></label>
-          <label><span class="st-label">Email</span>
+          <label><ion-text class="st-label">Email</ion-text>
             <input class="st-input" [value]="email()" readonly /></label>
         </div>
         <div class="links">
-          @if (!verified()) { <button type="button" (click)="resend()">Gửi lại email xác minh</button> }
-          <button type="button" class="st-btn st-btn--teal" (click)="changePassword()">Đổi mật khẩu</button>
+          @if (!verified()) { <ion-button fill="clear" class="ib" type="button" (click)="resend()"><ion-text class="ibx">Gửi lại email xác minh</ion-text></ion-button> }
+          <ion-button fill="clear" type="button" class="st-btn st-btn--teal" (click)="changePassword()">Đổi mật khẩu</ion-button>
         </div>
       </section>
 
@@ -43,7 +43,7 @@
         <p class="st-muted">Dùng làm lựa chọn có sẵn mỗi khi bạn tạo lộ trình mới.</p>
         <div class="chips">
           @for (o of options; track o.value) {
-            <button type="button" class="st-chip" [class.is-on]="selected().includes(o.value)" (click)="toggle(o.value)">{{ o.label }}</button>
+            <ion-button fill="clear" type="button" class="st-chip" [class.is-on]="selected().includes(o.value)" (click)="toggle(o.value)">{{ o.label }}</ion-button>
           }
         </div>
       </section>
@@ -53,7 +53,7 @@
         @for (f of favorites(); track f.id) {
           <div class="check">
             <a [routerLink]="['/places', f.id]">{{ f.name }} · {{ f.city }}</a>
-            <button type="button" class="st-btn st-btn--outline" (click)="removeFavorite(f.id)">Bỏ thích</button>
+            <ion-button fill="clear" type="button" class="st-btn st-btn--outline" (click)="removeFavorite(f.id)">Bỏ thích</ion-button>
           </div>
         } @empty {
           <p class="st-muted">Chưa có địa điểm nào. <a routerLink="/places">Khám phá ngay</a></p>
@@ -63,15 +63,15 @@
       <div class="two">
         <section class="st-card box" #ui>
           <h2 class="st-h3 ttl"><app-icon name="globe" [size]="18" /> Ngôn ngữ &amp; giao diện</h2>
-          <label><span class="st-label">Ngôn ngữ</span>
+          <label><ion-text class="st-label">Ngôn ngữ</ion-text>
             <select class="st-input" (change)="setLang($any($event.target).value)">
               <option value="vi" [selected]="lang === 'vi'">Tiếng Việt</option>
               <option value="en" [selected]="lang === 'en'">English</option>
             </select></label>
           <p class="st-label gap">Chế độ hiển thị</p>
           <div class="st-segment">
-            <button type="button" [class.is-on]="mode() !== 'dark'" (click)="setMode('light')"><app-icon name="sun" [size]="16" /> Sáng</button>
-            <button type="button" [class.is-on]="mode() === 'dark'" (click)="setMode('dark')"><app-icon name="moon" [size]="16" /> Tối</button>
+            <ion-button fill="clear" class="ib" type="button" [class.is-on]="mode() !== 'dark'" (click)="setMode('light')"><ion-text class="ibx"><app-icon name="sun" [size]="16" /> Sáng</ion-text></ion-button>
+            <ion-button fill="clear" class="ib" type="button" [class.is-on]="mode() === 'dark'" (click)="setMode('dark')"><ion-text class="ibx"><app-icon name="moon" [size]="16" /> Tối</ion-text></ion-button>
           </div>
         </section>
 
@@ -86,9 +86,9 @@
       </div>
 
       <div class="foot">
-        @if (message()) { <span class="st-muted">{{ message() }}</span> }
-        <button type="button" class="st-btn st-btn--outline" (click)="load()">Hủy</button>
-        <button type="button" class="st-btn st-btn--teal" [disabled]="saving()" (click)="save()">Lưu thay đổi</button>
+        @if (message()) { <ion-text class="st-muted">{{ message() }}</ion-text> }
+        <ion-button fill="clear" type="button" class="st-btn st-btn--outline" (click)="load()">Hủy</ion-button>
+        <ion-button fill="clear" type="button" class="st-btn st-btn--teal" [disabled]="saving()" (click)="save()">Lưu thay đổi</ion-button>
       </div>
     </main>
   </div>

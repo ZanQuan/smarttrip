@@ -11,7 +11,7 @@
 
   <div class="st-segment tabs">
     @for (f of filters; track f.value) {
-      <button type="button" [class.is-on]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }}</button>
+      <ion-button fill="clear" class="ib" type="button" [class.is-on]="filter() === f.value" (click)="filter.set(f.value)">{{ f.label }}</ion-button>
     }
   </div>
 
@@ -20,10 +20,10 @@
 
   <div class="cards">
     @for (t of shown(); track t.tripId) {
-      <section class="st-card card">
-        <div class="img st-media" [style.background-image]="cityImage(t.city, t.tripId)"><span>{{ t.city }}</span><a class="st-more" [routerLink]="['/trips', t.tripId]">Xem thêm</a></div>
+      <ion-card class="st-card card">
+        <div class="img st-media" [style.background-image]="cityImage(t.city, t.tripId)"><ion-text>{{ t.city }}</ion-text><a class="st-more" [routerLink]="['/trips', t.tripId]">Xem thêm</a></div>
         <div class="line">
-          <span class="st-pill" [class]="'st-pill ' + state(t)">{{ stateText(t) }}</span>
+          <ion-badge class="st-pill" [class]="'st-pill ' + state(t)">{{ stateText(t) }}</ion-badge>
           <small>{{ t.startDate | date: 'dd' }}–{{ t.endDate | date: 'dd/MM/yyyy' }}</small>
         </div>
         <h2 class="st-h3">{{ t.title }}</h2>
@@ -49,15 +49,15 @@
         }
         <div class="actions">
           @if (state(t) === 'done') {
-            <button type="button" class="st-btn st-btn--soft grow" (click)="openReview(t)"><app-icon name="star" [size]="18" /> {{ reviewOf(t) ? 'Sửa đánh giá' : 'Viết đánh giá' }}</button>
-            <button type="button" class="st-btn st-btn--outline" title="Sao chép" [disabled]="busy()" (click)="copy(t)"><app-icon name="copy" [size]="18" /></button>
+            <ion-button fill="clear" type="button" class="st-btn st-btn--soft grow" (click)="openReview(t)"><app-icon name="star" [size]="18" class="gi" /> {{ reviewOf(t) ? 'Sửa đánh giá' : 'Viết đánh giá' }}</ion-button>
+            <ion-button fill="clear" type="button" class="st-btn st-btn--outline" title="Sao chép" [disabled]="busy()" (click)="copy(t)"><app-icon name="copy" [size]="18" /></ion-button>
           } @else {
             <a class="st-btn st-btn--teal grow" [routerLink]="['/trips', t.tripId]">Mở lộ trình</a>
-            <button type="button" class="st-btn st-btn--outline" title="Sao chép nội dung" (click)="share(t)"><app-icon name="share" [size]="18" /></button>
+            <ion-button fill="clear" type="button" class="st-btn st-btn--outline" title="Sao chép nội dung" (click)="share(t)"><app-icon name="share" [size]="18" /></ion-button>
           }
-          <button type="button" class="st-btn st-btn--outline del" title="Xóa" (click)="remove(t)"><app-icon name="trash" [size]="18" /></button>
+          <ion-button fill="clear" type="button" class="st-btn st-btn--outline del" title="Xóa" (click)="remove(t)"><app-icon name="trash" [size]="18" /></ion-button>
         </div>
-      </section>
+      </ion-card>
     } @empty {
       @if (!loading()) { <p class="st-muted">Chưa có lộ trình nào ở mục này.</p> }
     }
@@ -67,20 +67,20 @@
     <section>
       <div class="line"><h2 class="st-h2">Lộ trình mẫu từ cộng đồng</h2><small>Sao chép về để chỉnh theo ý bạn</small></div>
       @for (s of samples; track s.title) {
-        <div class="st-card sample">
+        <ion-card class="st-card sample">
           <div class="thumb" [style.background-image]="cityImage(s.city, s.title)"></div>
           <div class="grow"><strong>{{ s.title }}</strong><small>{{ s.note }}</small></div>
-          <button type="button" class="st-btn st-btn--soft" [disabled]="busy()" (click)="useSample(s)"><app-icon name="copy" [size]="18" /> Sao chép</button>
-        </div>
+          <ion-button fill="clear" type="button" class="st-btn st-btn--soft" [disabled]="busy()" (click)="useSample(s)"><app-icon name="copy" [size]="18" class="gi" /> Sao chép</ion-button>
+        </ion-card>
       }
     </section>
 
-    <section class="st-card review">
+    <ion-card class="st-card review">
       @if (reviewing(); as r) {
         <p class="st-eyebrow">Đánh giá chuyến đi · {{ r.title }}</p>
         <div>
           @for (n of [1, 2, 3, 4, 5]; track n) {
-            <button type="button" class="star" (click)="rating.set(n)"><app-icon name="star" [size]="24" [filled]="n <= rating()" /></button>
+            <ion-button fill="clear" type="button" class="star ib" (click)="rating.set(n)"><ion-text class="ibx"><app-icon name="star" [size]="24" [filled]="n <= rating()" /></ion-text></ion-button>
           }
         </div>
         <textarea class="st-input" placeholder="Chia sẻ cảm nhận của bạn về chuyến đi"
@@ -91,17 +91,17 @@
         </label>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0">
           @for (img of images(); track $index) {
-            <button type="button" (click)="removePhoto($index)" aria-label="Xóa ảnh" title="Bấm để xóa ảnh"
-              style="padding: 0; border: 0; background: none; cursor: pointer">
+            <ion-button fill="clear" class="ib" type="button" (click)="removePhoto($index)" aria-label="Xóa ảnh" title="Bấm để xóa ảnh"
+              style="padding: 0; border: 0; background: none; cursor: pointer"><ion-text class="ibx">
               <img [src]="img" alt="Ảnh chuyến đi" style="width: 72px; height: 72px; object-fit: cover; border-radius: 10px" />
-            </button>
+            </ion-text></ion-button>
           }
         </div>
-        <button type="button" class="st-btn st-btn--teal st-btn--block" (click)="sendReview(r)">Đăng đánh giá</button>
+        <ion-button fill="clear" type="button" class="st-btn st-btn--teal st-btn--block" (click)="sendReview(r)">Đăng đánh giá</ion-button>
       } @else {
         <p class="st-eyebrow">Đánh giá chuyến đi</p>
         <p class="st-muted">Chọn “Viết đánh giá” ở một chuyến đã hoàn thành.</p>
       }
-    </section>
+    </ion-card>
   </div>
 </div></div>

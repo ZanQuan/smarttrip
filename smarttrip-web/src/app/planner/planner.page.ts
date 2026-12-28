@@ -1,3 +1,4 @@
+import { IonButton, IonCard } from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
 import { AuthService } from '../services/auth.service';
@@ -28,7 +29,7 @@ const inDays = (n: number): Date => {
   templateUrl: 'planner.page.html',
   styleUrls: ['planner.page.scss'],
   host: { class: 'ion-page' },
-  imports: [NavComponent, IconComponent],
+  imports: [IonButton, IonCard, NavComponent, IconComponent],
 })
 export class PlannerPage {
   private trips = inject(TripService);
