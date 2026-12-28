@@ -1,13 +1,15 @@
 import { Component, output, signal } from '@angular/core';
 import type { OnDestroy } from '@angular/core';
+import { IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-offline',
+  imports: [IonButton],
   template: `
     @if (offline()) {
       <div class="st-alert">
         <span>{{ message() }}</span>
-        <button type="button" class="st-btn st-btn--teal" (click)="check()">Thử lại</button>
+        <ion-button fill="clear" type="button" class="st-btn st-btn--teal" (click)="check()">Thử lại</ion-button>
       </div>
     }
   `,
